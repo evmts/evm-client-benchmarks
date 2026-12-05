@@ -5,8 +5,8 @@
  * benchmarks and fairness controversies, saving structured findings to
  * `research/controversies.md`.
  *
- * Run with:
- *   smthrs flow run smithers/research-controversies.flow.tsx
+ * Validate offline with:
+ *   bun run verify:docs
  */
 export const researchControversiesFlow = {
   id: "full-client-controversy-research",
@@ -18,8 +18,8 @@ export const researchControversiesFlow = {
       mode: "sequential" as const,
       prompt: [
         "Follow evmts/benchmark-methodology/prompts/research-controversies.md for Full Ethereum Execution Clients.",
-        "Survey ethpandaops/benchmarkoor, NethermindEth/gas-benchmarks, EIP-7870, Reth/Geth/Erigon/Besu/Ethrex sync & Engine API benchmarks.",
-        "Specifically hunt for public controversies where client engineers argued a benchmark was unfair (page cache, state-root skipping, DB compaction, JVM/Go warmup, single-config tuning).",
+        "Survey ethpandaops/benchmarkoor, NethermindEth/gas-benchmarks, EIP-7870, Reth/Geth/Erigon/Besu/Nethermind/Ethrex sync & Engine API benchmarks.",
+        "Specifically hunt for public controversies where client engineers argued a benchmark was unfair (page cache, state-root skipping, DB compaction, JVM/.NET/Go warmup, single-config tuning, tail-latency omission).",
         "Update research/controversies.md with concrete harness countermeasures for every dispute.",
       ].join("\n"),
       outputPath: "research/controversies.md",

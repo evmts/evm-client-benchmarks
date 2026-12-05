@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0",
+  "lastVerifiedAt": "2026-12-05",
+  "methodologyRef": "https://github.com/evmts/benchmark-methodology",
+  "referenceBaselineId": "geth",
+  "clients": [
+    {
+      "id": "geth",
+      "name": "go-ethereum (Geth)",
+      "repo": "https://github.com/ethereum/go-ethereum",
+      "ownerRepo": "ethereum/go-ethereum",
+      "latestRelease": "v1.17.11",
+      "releasePublishedAt": "2026-12-03",
+      "language": "Go",
+      "storage": "PathDB + Pebble",
+      "minConfigs": 2,
+      "role": "canonical-baseline"
+    },
+    {
+      "id": "reth",
+      "name": "Reth (revm)",
+      "repo": "https://github.com/paradigmxyz/reth",
+      "ownerRepo": "paradigmxyz/reth",
+      "latestRelease": "v2.11.0",
+      "releasePublishedAt": "2026-11-11",
+      "language": "Rust",
+      "storage": "MDBX + Static Files",
+      "minConfigs": 2,
+      "role": "competitor"
+    },
+    {
+      "id": "reth-guillotine",
+      "name": "Reth + Guillotine",
+      "repo": "https://github.com/evmts/guillotine",
+      "ownerRepo": "evmts/guillotine",
+      "latestRelease": "v0.1.1",
+      "releasePublishedAt": "2026-11-27",
+      "language": "Rust + Zig",
+      "storage": "MDBX + Guillotine EVM",
+      "minConfigs": 3,
+      "role": "competitor",
+      "companionRepos": [
+        "https://github.com/paradigmxyz/reth",
+        "https://github.com/evmts/guillotine-rs"
+      ]
+    },
+    {
+      "id": "reth-evm2",
+      "name": "Reth + evm2",
+      "repo": "https://github.com/alloy-rs/evm2",
+      "ownerRepo": "alloy-rs/evm2",
+      "latestRelease": "v1.0.0",
+      "releasePublishedAt": "2026-12-03",
+      "language": "Rust",
+      "storage": "MDBX + evm2",
+      "minConfigs": 2,
+      "role": "competitor",
+      "companionRepos": [
+        "https://github.com/paradigmxyz/reth"
+      ]
+    },
+    {
+      "id": "nethermind",
+      "name": "Nethermind",
+      "repo": "https://github.com/NethermindEth/nethermind",
+      "ownerRepo": "NethermindEth/nethermind",
+      "latestRelease": "2.3.0",
+      "releasePublishedAt": "2026-12-02",
+      "language": "C# (.NET)",
+      "storage": "RocksDB / Paprika",
+      "minConfigs": 2,
+      "role": "competitor"
+    },
+    {
+      "id": "besu",
+      "name": "Hyperledger Besu",
+      "repo": "https://github.com/besu-eth/besu",
+      "ownerRepo": "besu-eth/besu",
+      "latestRelease": "26.11.3",
+      "releasePublishedAt": "2026-11-27",
+      "language": "Java (JVM)",
+      "storage": "Bonsai Trie + RocksDB",
+      "minConfigs": 2,
+      "role": "competitor"
+    },
+    {
+      "id": "erigon",
+      "name": "Erigon",
+      "repo": "https://github.com/erigontech/erigon",
+      "ownerRepo": "erigontech/erigon",
+      "latestRelease": "v3.8.3",
+      "releasePublishedAt": "2026-12-02",
+      "language": "Go",
+      "storage": "MDBX + Erigon 3 Snapshots",
+      "minConfigs": 2,
+      "role": "competitor"
+    },
+    {
+      "id": "ethrex",
+      "name": "Ethrex",
+      "repo": "https://github.com/lambdaclass/ethrex",
+      "ownerRepo": "lambdaclass/ethrex",
+      "latestRelease": "v33.0.0",
+      "releasePublishedAt": "2026-11-28",
+      "language": "Rust",
+      "storage": "MDBX / RocksDB + LEVM",
+      "minConfigs": 2,
+      "role": "competitor"
+    }
+  ],
+  "upstreamHarnesses": [
+    {
+      "id": "benchmarkoor",
+      "ownerRepo": "ethpandaops/benchmarkoor",
+      "repo": "https://github.com/ethpandaops/benchmarkoor",
+      "latestRelease": "v0.1.0",
+      "releasePublishedAt": "2026-02-17"
+    },
+    {
+      "id": "gas-benchmarks",
+      "ownerRepo": "NethermindEth/gas-benchmarks",
+      "repo": "https://github.com/NethermindEth/gas-benchmarks",
+      "latestRelease": "amsterdam-repricings-v5.2.0",
+      "releasePublishedAt": "2026-05-22"
+    }
+  ],
+  "upcomingWatchlist": [
+    {
+      "id": "zevm",
+      "name": "ZEVM",
+      "ownerRepo": "evmts/zevm",
+      "repo": "https://github.com/evmts/zevm",
+      "currentStatus": "v0.1.0 (pre-mainnet-sync)",
+      "inclusionCriteria": "Larger-than-RAM on-disk trie paging and Osaka mainnet state-test gate completion"
+    }
+  ]
+}

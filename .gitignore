@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+site/public/site-data.json
+.DS_Store
+*.log
+.smithers/runs/
+.smithers/executions/
+.smithers/state/
+.smithers/tmp/
+.smithers/*.db
+.smithers/*.db-*

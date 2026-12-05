@@ -1,0 +1,25 @@
+{
+  "name": "@evmts/evm-client-benchmarks",
+  "version": "0.1.0",
+  "description": "Smithers-maintained full Ethereum execution client benchmark suite (Geth, Reth, Reth+Guillotine, Reth+evm2, Nethermind, Besu, Erigon, Ethrex)",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evmts/evm-client-benchmarks.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "verify:state-root-parity": "bun scripts/verify-state-root-parity.ts",
+    "verify:docs": "bun scripts/verify-docs.ts",
+    "check:versions": "bun scripts/check-client-versions.ts",
+    "build": "bun scripts/build-site-data.ts",
+    "verify": "bun run typecheck && bun test && bun run verify:docs && bun run check:versions -- --offline && bun run verify:state-root-parity -- --allow-empty && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.1",
+    "typescript": "^5.9.3"
+  }
+}
