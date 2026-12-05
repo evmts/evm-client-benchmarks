@@ -1,0 +1,99 @@
+# `evm-client-benchmarks`
+
+Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and maintained via Smithers 1.0 workflows.
+
+> **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, and documentation gates run deterministically via `bun run verify`.
+
+## Client Version Matrix
+
+Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`clients/versions.json`](./clients/versions.json), kept in 100% sync by `bun run check:versions -- --offline`):
+
+| Client ID | Client | Repository | Latest Verified Release | Language / Runtime | Storage / Execution | Min Configs |
+|---|---|---|---|---|---|---:|
+| `geth` | go-ethereum (Geth) *(canonical baseline)* | [ethereum/go-ethereum](https://github.com/ethereum/go-ethereum) | `v1.17.11` (2026-12-03) | Go | PathDB + Pebble | 2 |
+| `reth` | Reth (revm) | [paradigmxyz/reth](https://github.com/paradigmxyz/reth) | `v2.11.0` (2026-11-11) | Rust | MDBX + Static Files | 2 |
+| `reth-guillotine` | Reth + Guillotine | [evmts/guillotine](https://github.com/evmts/guillotine) | `v0.1.1` (2026-11-27) | Rust + Zig | MDBX + Guillotine EVM | 3 |
+| `reth-evm2` | Reth + evm2 | [alloy-rs/evm2](https://github.com/alloy-rs/evm2) | `v1.0.0` (2026-12-03) | Rust | MDBX + evm2 | 2 |
+| `nethermind` | Nethermind | [NethermindEth/nethermind](https://github.com/NethermindEth/nethermind) | `2.3.0` (2026-12-02) | C# (.NET) | RocksDB / Paprika | 2 |
+| `besu` | Hyperledger Besu | [besu-eth/besu](https://github.com/besu-eth/besu) | `26.11.3` (2026-11-27) | Java (JVM) | Bonsai Trie + RocksDB | 2 |
+| `erigon` | Erigon | [erigontech/erigon](https://github.com/erigontech/erigon) | `v3.8.3` (2026-12-02) | Go | MDBX + Erigon 3 Snapshots | 2 |
+| `ethrex` | Ethrex | [lambdaclass/ethrex](https://github.com/lambdaclass/ethrex) | `v33.0.0` (2026-11-28) | Rust | MDBX / RocksDB + LEVM | 2 |
+
+**Upstream Harness & Hardware References:**
+- [ethpandaops/benchmarkoor](https://github.com/ethpandaops/benchmarkoor) (`v0.1.0`, 2026-02-17)
+- [NethermindEth/gas-benchmarks](https://github.com/NethermindEth/gas-benchmarks) (`amsterdam-repricings-v5.2.0`, 2026-05-22)
+- [EIP-7870 Hardware and Bandwidth Recommendations](https://eips.ethereum.org/EIPS/eip-7870) (Living informational spec)
+
+**Upcoming Client Watchlist:**
+- **`zevm`** ([evmts/zevm](https://github.com/evmts/zevm), `v0.1.0`, Zig): Tracked in [`clients/versions.json`](./clients/versions.json) for future full-node benchmarking once larger-than-RAM on-disk trie paging and Osaka mainnet state-test gates complete.
+
+## Repository Layout
+
+```text
+evm-client-benchmarks/
+├── README.md                              # Overview, client version matrix, and CLI reference
+├── AGENTS.md                              # Maintainer invariants & review-gate policy
+├── METHODOLOGY.md                         # Full-client Engine API methodology (extends evmts/benchmark-methodology)
+├── spec.md                                # Top-level system specification
+├── clients/
+│   ├── spec.md                            # Registry parity invariants
+│   └── versions.json                      # Machine-readable pinned client & harness versions
+├── harnesses/
+│   └── spec.md                            # Engine API replay driver & EIP-7870 hardware isolation spec
+├── prompts/
+│   ├── spec.md                            # Champion prompt placeholder contract
+│   └── client-champion.md                 # Per-client champion prompt ({{CLIENT_ID}}, {{CLIENT_NAME}}, {{CLIENT_REPO}}, {{MIN_CONFIGS}})
+├── research/
+│   ├── spec.md                            # Controversy ledger invariants
+│   └── controversies.md                   # Seeded landscape survey & fairness countermeasures
+├── results/
+│   └── spec.md                            # Per-client result JSON & 0-diff parity witness contract
+├── smithers/
+│   ├── spec.md                            # Smithers workflow specification
+│   ├── research-controversies.flow.tsx    # Workflow #1: controversy-first research
+│   └── client-benchmarks.flow.tsx         # Workflow #2: multi-client champion + parity + publish pipeline
+├── src/
+│   ├── index.ts                           # Barrel exports
+│   ├── schema.ts                          # 0-diff stateRoot/receiptsRoot/VALID & cross-client consensus validator
+│   ├── stats.ts                           # Latency quantiles, exact MGas/s, outliers, Mann-Whitney U + Cliff's delta
+│   └── aggregate.ts                       # Deterministic results/*.json -> site-data.json aggregator with geth ratios
+├── scripts/
+│   ├── verify-state-root-parity.ts        # CLI: 0-diff parity & fairness gate
+│   ├── check-client-versions.ts           # CLI: offline registry parity & --live GitHub release drift checker
+│   ├── verify-docs.ts                     # CLI: links, folder spec.md, controversy ledger, prompt placeholders
+│   └── build-site-data.ts                 # CLI: deterministic site-data.json builder / dry-run check
+└── tests/
+    ├── schema-parity.test.ts              # Valid + adversarial tests covering every documented fairness dispute
+    ├── stats-invariants.test.ts           # Property-based quantile, MGas/s, 1-nibble tamper & aggregation proofs
+    ├── flows-and-prompts.test.ts          # Flow exports, prompt interpolation & versions.json sync tests
+    └── cli.test.ts                        # End-to-end subprocess tests for all CLI scripts
+```
+
+## Offline Verification & CLI Reference
+
+Requires [Bun](https://bun.sh/) `>= 1.3`.
+
+```bash
+bun install
+bun run verify
+```
+
+Individual commands and exact CLI flags (every script supports `--help`):
+
+| Command | Script | Key Flags | What It Verifies |
+|---|---|---|---|
+| `bun run typecheck` | `tsc --noEmit` | — | Strict TypeScript checks across `src/`, `scripts/`, `smithers/`, and `tests/`. |
+| `bun test` | `bun test` | — | Unit, adversarial parity, property-based invariant, flow/prompt, and CLI integration suites. |
+| `bun run verify:docs` | `scripts/verify-docs.ts` | `-h, --help` | All local Markdown links, folder `spec.md` coverage, controversy/countermeasure pairing, prompt placeholders, and zero stale URLs. |
+| `bun run check:versions -- --offline` | `scripts/check-client-versions.ts` | `--offline`, `--live`, `--json`, `-h, --help` | 100% parity between `clients/versions.json`, `CLIENT_TARGETS`, and `README.md` (use `--live` to check GitHub Releases for newer client versions). |
+| `bun run verify:state-root-parity -- --allow-empty` | `scripts/verify-state-root-parity.ts` | `--results-dir <dir>`, `--allow-empty`, `--strict`, `-h, --help` | 0-diff canonical `stateRoot`, `receiptsRoot`, `VALID` status, cross-client consensus, cold+warm I/O, and hardware/pruning fairness. |
+| `bun run build` | `scripts/build-site-data.ts` | `--results-dir <dir>`, `--out <path>`, `-h, --help` | Validates Smithers flow definitions and builds deterministic `site/public/site-data.json` when results exist. |
+
+## Methodology & Cross-Repo Links
+
+- Canonical benchmarking rules, framework guide, and statistical library: **[evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology)** ([`SKILL.md`](https://github.com/evmts/benchmark-methodology/blob/main/SKILL.md), [`METHODOLOGY.md`](https://github.com/evmts/benchmark-methodology/blob/main/METHODOLOGY.md))
+- Full-client extensions in this repository: [`METHODOLOGY.md`](./METHODOLOGY.md), [`harnesses/spec.md`](./harnesses/spec.md), [`research/controversies.md`](./research/controversies.md)
+
+## License
+
+[MIT](./LICENSE) — Copyright (c) 2026 Tevm Inc.
