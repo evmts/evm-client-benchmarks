@@ -12,7 +12,7 @@ Unlike standalone EVM benchmarks, full execution clients spend significant time 
 4. **Resource Footprint:** Peak RSS (Linux `cgroup v2` `memory.peak`), post-compaction disk size (bytes / GiB), NVMe read/write bytes (`io.stat`), and CPU utilization under identical `cgroup v2` memory limits and pruning modes.
 
 ## 2. Multi-Configuration Mandate Per Client
-Every client is owned by an ambitious **Champion Agent** ([`prompts/client-champion.md`](./prompts/client-champion.md)) that tests **at least 2 configurations** (`>= 3` for `reth-guillotine`):
+Every client is owned by an ambitious [Smithers](https://smithers.sh) **Champion Agent** ([`prompts/client-champion.md`](./prompts/client-champion.md)) that tests **at least 2 configurations** (`>= 3` for `reth-guillotine`):
 - **`default` (Official Default):** Official recommended production flags from the client's documentation.
 - **`tuned` (Tuned High-Throughput):** Best honest configuration (e.g., cache sizing `--cache` / `--engine.memory-block-buffer-target`, DB engine Pebble vs LevelDB / PathDB vs HashDB, `GOGC` / `GOMEMLIMIT`, JVM ZGC/G1GC flags for Besu, `.NET` Server GC tuning for Nethermind, `--jit` / `evm2` / `guillotine` execution engine for Reth).
 - Each configuration includes an evidence-backed justification displayed directly on the benchmark site alongside `vs geth` reference ratios (`src/aggregate.ts`).

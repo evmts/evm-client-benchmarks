@@ -1,12 +1,19 @@
 # `evm-client-benchmarks`
 
-Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and maintained via Smithers 1.0 workflows.
+Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and orchestrated with [Smithers](https://smithers.sh) durable workflows.
 
-> **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, and documentation gates run deterministically via `bun run verify`.
+> **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, fuzz, formal, and documentation gates run deterministically via `bun run verify` and `bun run verify:formal`.
+
+## Ecosystem Bridge: Tevm (`evmts/*`) + Smithers
+
+`evmts/evm-client-benchmarks` sits at the intersection of the Tevm Ethereum stack and Smithers durable execution:
+
+- **Tevm Execution Benchmarking (`evmts/*`):** Applies the shared controversy-first methodology from [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) to full Ethereum execution clients over the Engine API (`engine_newPayloadV4` + `engine_forkchoiceUpdatedV3`), comparing canonical Geth, Reth, Nethermind, Besu, Erigon, and Ethrex alongside Reth EVM engine swaps ([Guillotine](https://guillotine.tevm.sh), `alloy-rs/evm2` / [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)) and tracking [ZEVM](https://zevm.sh) on the upcoming client watchlist.
+- **[Smithers](https://smithers.sh) Durable Orchestration (`smithers/`, `.smithers/`):** Encodes Phase-0 controversy research ([`smithers/research-controversies.flow.tsx`](./smithers/research-controversies.flow.tsx)), parallel per-client champion runs ([`smithers/client-benchmarks.flow.tsx`](./smithers/client-benchmarks.flow.tsx)), and scheduled release-drift / gardening jobs ([`.smithers/workflows/versions-drift.ts`](./.smithers/workflows/versions-drift.ts), [`.smithers/workflows/gardening.ts`](./.smithers/workflows/gardening.ts)) so multi-hour syncs, replays, and tamper-checked verification runs cache completed steps and resume cleanly.
 
 ## Client Version Matrix
 
-Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`clients/versions.json`](./clients/versions.json), kept in 100% sync by `bun run check:versions -- --offline`):
+Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`clients/versions.json`](./clients/versions.json), kept in 100% sync with `CLIENT_TARGETS` and this table by `bun run check:versions -- --offline`):
 
 | Client ID | Client | Repository | Latest Verified Release | Language / Runtime | Storage / Execution | Min Configs |
 |---|---|---|---|---|---|---:|
@@ -25,16 +32,22 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 - [EIP-7870 Hardware and Bandwidth Recommendations](https://eips.ethereum.org/EIPS/eip-7870) (Living informational spec)
 
 **Upcoming Client Watchlist:**
-- **`zevm`** ([evmts/zevm](https://github.com/evmts/zevm), `v0.1.0`, Zig): Tracked in [`clients/versions.json`](./clients/versions.json) for future full-node benchmarking once larger-than-RAM on-disk trie paging and Osaka mainnet state-test gates complete.
+- **`zevm`** ([ZEVM](https://zevm.sh) / [evmts/zevm](https://github.com/evmts/zevm), `v0.1.0`, Zig): Tracked in [`clients/versions.json`](./clients/versions.json) for full-node benchmarking once larger-than-RAM on-disk trie paging and Osaka mainnet state-test gates complete.
 
 ## Repository Layout
 
 ```text
 evm-client-benchmarks/
-├── README.md                              # Overview, client version matrix, and CLI reference
+├── README.md                              # Overview, client version matrix, formal proofs, and CLI reference
 ├── AGENTS.md                              # Maintainer invariants & review-gate policy
 ├── METHODOLOGY.md                         # Full-client Engine API methodology (extends evmts/benchmark-methodology)
 ├── spec.md                                # Top-level system specification
+├── .smithers/
+│   ├── factory.json                       # Smithers Cloud cron/manual triggers (gardening + versions-drift)
+│   ├── prompts/gardening.md               # Daily gardening prompt
+│   └── workflows/
+│       ├── gardening.ts                   # Daily offline verification workflow
+│       └── versions-drift.ts              # Daily upstream GitHub release drift & parity workflow
 ├── clients/
 │   ├── spec.md                            # Registry parity invariants
 │   └── versions.json                      # Machine-readable pinned client & harness versions
@@ -79,11 +92,12 @@ evm-client-benchmarks/
 
 ## Offline Verification & CLI Reference
 
-Requires [Bun](https://bun.sh/) `>= 1.3`.
+Requires [Bun](https://bun.sh/) `>= 1.3` (and Lean 4 `v4.32.0` via `elan` for formal proofs).
 
 ```bash
 bun install
 bun run verify
+bun run verify:formal
 ```
 
 Individual commands and exact CLI flags (every script supports `--help`):
@@ -100,10 +114,20 @@ Individual commands and exact CLI flags (every script supports `--help`):
 | `bun run verify:state-root-parity -- --allow-empty` | `scripts/verify-state-root-parity.ts` | `--results-dir <dir>`, `--allow-empty`, `--strict`, `-h, --help` | 0-diff canonical `stateRoot`, `receiptsRoot`, `VALID` status, cross-client consensus, cold+warm I/O, and hardware/pruning fairness. |
 | `bun run build` | `scripts/build-site-data.ts` | `--results-dir <dir>`, `--out <path>`, `-h, --help` | Validates Smithers flow definitions and builds deterministic `site/public/site-data.json` when results exist. |
 
-## Methodology & Cross-Repo Links
+## Formal Verification (`formal/`)
 
-- Canonical benchmarking rules, framework guide, and statistical library: **[evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology)** ([`SKILL.md`](https://github.com/evmts/benchmark-methodology/blob/main/SKILL.md), [`METHODOLOGY.md`](https://github.com/evmts/benchmark-methodology/blob/main/METHODOLOGY.md))
-- Full-client extensions in this repository: [`METHODOLOGY.md`](./METHODOLOGY.md), [`harnesses/spec.md`](./harnesses/spec.md), [`research/controversies.md`](./research/controversies.md)
+[`formal/StateRootParityFormal.lean`](./formal/StateRootParityFormal.lean) builds under Lean 4 `v4.32.0` with zero external dependencies, `-DwarningAsError=true`, **0 `sorry`**, and **0 custom axioms** (audited in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)):
+
+- **Bit-exact 32-byte digest & tamper sensitivity** (`Bytes32.beq_iff_eq`, `Bytes32.tamperByte_ne`): XORing any byte index `k : Fin 32` with any non-zero mask strictly alters the digest.
+- **Equivalence relation & O(N) consensus soundness** (`windowParityEquiv_refl`, `windowParityEquiv_symm`, `windowParityEquiv_trans`, `suite_all_pairs_iff_baseline`, `suite_parity_order_invariant`): O(N²) all-pairs parity across clients holds iff every client matches the canonical `geth` baseline, regardless of client order.
+- **Soundness, completeness, and tamper rejection** (`checkSuiteParity_iff`, `single_mismatch_rejected`, `non_valid_engine_status_rejected`, `single_byte_stateRoot_tamper_rejected`): Any mismatch in `stateRoot`, `receiptsRoot`, `gasUsed`, `blockNumber`, any non-`VALID` Engine API status, or any single-byte `stateRoot` tamper forces `checkSuiteParity = false`.
+
+## Methodology & Related Repositories
+
+- **Shared methodology & statistical library:** [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) ([`SKILL.md`](https://github.com/evmts/benchmark-methodology/blob/main/SKILL.md), [`METHODOLOGY.md`](https://github.com/evmts/benchmark-methodology/blob/main/METHODOLOGY.md))
+- **Full-client methodology & specs:** [`METHODOLOGY.md`](./METHODOLOGY.md), [`harnesses/spec.md`](./harnesses/spec.md), [`research/controversies.md`](./research/controversies.md)
+- **Tevm execution & node stack:** [Guillotine](https://guillotine.tevm.sh) (`reth-guillotine`), [ZEVM](https://zevm.sh) (watchlist), [Tevm](https://tevm.sh), [Voltaire](https://voltaire.tevm.sh), and [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)
+- **Workflow orchestration:** [Smithers](https://smithers.sh) (`smithers/`, `.smithers/`)
 
 ## License
 
