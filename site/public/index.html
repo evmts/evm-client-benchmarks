@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethereum Execution Client Benchmarks — ZEVM · Nethermind · Reth · Geth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#overview">
+        <span class="brand-mark">Z</span>
+        <span>Ethereum Client Benchmarks</span>
+      </a>
+      <nav class="chapter-nav" id="chapter-nav" aria-label="Sections">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#engine-api">Engine API</a>
+        <a href="#stage-flame">Stage Flame</a>
+        <a href="#rpc-flood">JSON-RPC Flood</a>
+        <a href="#full-matrix">Full Matrix</a>
+        <a href="#parity">0-Diff Parity</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#methodology">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="overview" class="hero-section">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Full On-Disk Engine API · 0-Diff Canonical stateRoot Verified</span>
+      </div>
+      <h1 class="hero-title">Full Ethereum Execution Client Benchmarks</h1>
+      <p class="hero-subtitle">
+        Reproducible bare-metal comparison of <strong>ZEVM (<code>flat_lsm</code> + Guillotine)</strong>,
+        <strong>Nethermind</strong>, <strong>Reth</strong>, and <strong>go-ethereum (Geth)</strong> replaying
+        identical Geth-sealed <code>ExecutionPayloadV3</code> blocks over JWT-authenticated Engine API with
+        full on-disk storage, synchronous MPT state-root verification, and concurrent JSON-RPC flood testing.
+      </p>
+
+      <div class="meta-strip" id="hardware-strip">
+        Loading hardware envelope &amp; benchmark metadata…
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
+
+    <section id="engine-api" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 01 · Execution Throughput</div>
+          <h2>Engine API <code>newPayloadV3</code> &amp; End-to-End <code>NP + FCU</code></h2>
+          <p class="chapter-lead">
+            Every workload executes identical sealed blocks on disk with full canonical <code>stateRoot</code>
+            and <code>receiptsRoot</code> computation. Switch between pure payload validation and combined
+            <code>newPayloadV3 + forkchoiceUpdatedV3</code> throughput.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="pill-group" id="category-pills">
+          <button class="pill active" data-cat="all">All 12 Workloads</button>
+          <button class="pill" data-cat="defi_erc20">DeFi ERC-20</button>
+          <button class="pill" data-cat="cold_prestate">Cold &amp; Prestate</button>
+          <button class="pill" data-cat="sig_and_trie">Storage &amp; Transfers</button>
+          <button class="pill" data-cat="precompile">Precompiles</button>
+          <button class="pill" data-cat="compute">Compute</button>
+        </div>
+        <div class="pill-group" id="metric-pills">
+          <button class="pill active" data-metric="newPayload">newPayloadV3 (MGas/s)</button>
+          <button class="pill" data-metric="endToEnd">NP + FCU (MGas/s)</button>
+          <button class="pill" data-metric="latency">Latency (ms)</button>
+        </div>
+      </div>
+
+      <div class="legend" id="client-legend"></div>
+      <div class="workload-grid" id="workload-grid"></div>
+    </section>
+
+    <section id="stage-flame" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 02 · Nanosecond Telemetry Attribution</div>
+          <h2>ZEVM Per-Stage Block Execution Breakdown</h2>
+          <p class="chapter-lead">
+            Live nanosecond telemetry from <code>ZEVM_PROFILE=1</code> / <code>zevm_telemetry</code> showing
+            where every microsecond goes inside <code>flat_lsm</code>: RLP decode, parallel pooled
+            <code>libsecp256k1</code> recovery, Guillotine EVM execution, receipts root, 16-way parallel
+            <code>PathTrie</code> state root, LSM WAL persistence, and FCU promotion.
+          </p>
+        </div>
+      </div>
+
+      <div class="legend" id="stage-legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-txdec)"></span>txDecode</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-sig)"></span>sigRecovery</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-evm)"></span>evmExec</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-rcpt)"></span>receiptsRoot</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-trie)"></span>stateRoot (PathTrie)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-persist)"></span>persist (WAL/LSM)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--stage-fcu)"></span>FCU</span>
+      </div>
+
+      <div class="card" id="stage-chart"></div>
+    </section>
+
+    <section id="rpc-flood" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 03 · Concurrent Serving</div>
+          <h2>Flood-Style JSON-RPC Throughput &amp; p50 Latency</h2>
+          <p class="chapter-lead">
+            8 concurrent HTTP/1.1 keep-alive workers hammering each running node for 2 seconds per method
+            immediately after completing the full on-disk block replay.
+          </p>
+        </div>
+      </div>
+
+      <div class="workload-grid" id="rpc-grid"></div>
+    </section>
+
+    <section id="full-matrix" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 04 · Complete Dataset</div>
+          <h2>Full 12-Workload Matrix (3-Round Median + Spread)</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="matrix-table"></table>
+      </div>
+    </section>
+
+    <section id="parity" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 05 · Consensus Guarantee</div>
+          <h2>Zero-Diff Canonical <code>stateRoot</code> Parity Ledger</h2>
+          <p class="chapter-lead">
+            Every client must return <code>VALID</code> with the exact 32-byte canonical Geth 1.17
+            <code>stateRoot</code> for every block in the suite. Any single-bit mismatch aborts the run.
+          </p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="parity-table"></table>
+      </div>
+    </section>
+
+    <section id="architecture" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 06 · Systems Design</div>
+          <h2>Cross-Client Architecture &amp; Hot-Path Tricks</h2>
+          <p class="chapter-lead">
+            ZEVM starts from Nethermind's flat-state + path-keyed trie blueprint and synthesizes the sharpest
+            ideas from Reth, Geth, Erigon, and Guillotine into a single zero-GC Zig binary.
+          </p>
+        </div>
+      </div>
+
+      <div class="arch-grid">
+        <article class="arch-card">
+          <h3><span class="swatch" style="background:var(--zevm)"></span>ZEVM <code>flat_lsm</code> (Zig)</h3>
+          <p>Nethermind-inspired FlatDB + PathTrie + Native LSM + Guillotine tailcall-dispatched EVM.</p>
+          <ul>
+            <li><strong>16-way parallel PathTrie</strong> with top-down sorted batch updates &amp; zero per-block GC pauses.</li>
+            <li><strong>Zero-alloc 4-limb CIOS Montgomery <code>modexp256</code></strong> + <code>montSquare</code> fast path &amp; x86_64 ASM <code>libsecp256k1</code>.</li>
+            <li><strong>Persistent worker-pool sender recovery</strong> with stack-fallback scratch buffers (zero syscalls/block).</li>
+            <li><strong>O(1) cold reopen (~593 ns)</strong> via immutable `BlockLayer` tree + sharded LRU block cache + Bloom SSTables.</li>
+          </ul>
+        </article>
+        <article class="arch-card">
+          <h3><span class="swatch" style="background:var(--nethermind)"></span>Nethermind (.NET)</h3>
+          <p>FlatDB / Paprika HalfPath storage + parallel prewarming + RyuJIT C# runtime.</p>
+          <ul>
+            <li>Strong steady-state throughput on <code>compute_keccak_alu</code> &amp; <code>bn254mul_2k</code>.</li>
+            <li>Background state prewarming overlaps disk reads with execution.</li>
+            <li>Higher HTTP JSON-RPC framing overhead and .NET GC warmup latency on short runs.</li>
+          </ul>
+        </article>
+        <article class="arch-card">
+          <h3><span class="swatch" style="background:var(--reth)"></span>Reth (Rust)</h3>
+          <p>MDBX B-tree + static files + `revm` interpreter + async Tokio Engine pipeline.</p>
+          <ul>
+            <li>Very strong pure EVM compute (<code>compute_keccak_alu</code>) and cold storage writes.</li>
+            <li>Deferred trie/commit work shows up in <code>NP+FCU</code> vs pure <code>newPayload</code> gap.</li>
+            <li>Higher per-tx overhead on 500–1,000 tx blocks than ZEVM's pooled Zig pipeline.</li>
+          </ul>
+        </article>
+        <article class="arch-card">
+          <h3><span class="swatch" style="background:var(--geth)"></span>go-ethereum / Geth (Go)</h3>
+          <p>PathDB + Pebble LSM + canonical reference consensus client.</p>
+          <ul>
+            <li>Canonical baseline for Engine API sealing and live fail-fast shadow-diff verification.</li>
+            <li>Go GC + synchronous trie commit limits peak MGas/s on heavy ERC-20 and transfer blocks.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="methodology" class="chapter">
+      <div class="chapter-head">
+        <div>
+          <div class="chapter-num">Chapter 07 · Reproducibility &amp; Fairness</div>
+          <h2>Methodology, Fairness Countermeasures &amp; Reproduce</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <p style="margin-top:0;color:var(--text-muted)">
+          Built strictly on <code>evmts/benchmark-methodology</code> and <code>research/controversies.md</code>:
+          every client executes on-disk with full synchronous state-root verification, 3-round medians with
+          exact min/max spreads, disclosed host CPU/OS/load averages, and mandatory 0-diff canonical
+          <code>stateRoot</code> parity verified by Lean 4 / TypeScript parity gates.
+        </p>
+        <pre class="code-block"><code># Reproduce the exact cross-client Engine API + RPC suite
+node bench/cross-client/engine_gas_bench.mjs \
+  --clients=zevm-flat,zevm-flat-profile,nethermind,reth,geth \
+  --storage=disk --accounts=4000 --holders=4000 --cold-workloads --rounds=3 --rpc-secs=2
+
+# Verify live 0-diff side-by-side Geth fail-fast shadow mode
+node tools/test_shadow_and_observability.mjs --zevm-bin ./zig-out/bin/zevm</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>evmts/evm-client-benchmarks · Spec-driven &amp; parity-gated</span>
+    <span>ZEVM · Nethermind · Reth · Geth</span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

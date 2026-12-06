@@ -106,6 +106,18 @@
       "storage": "MDBX / RocksDB + LEVM",
       "minConfigs": 2,
       "role": "competitor"
+    },
+    {
+      "id": "zevm",
+      "name": "ZEVM",
+      "repo": "https://github.com/evmts/zevm",
+      "ownerRepo": "evmts/zevm",
+      "latestRelease": "v0.2.0",
+      "releasePublishedAt": "2026-12-06",
+      "language": "Zig",
+      "storage": "FlatDB + PathTrie + Native LSM + Guillotine EVM",
+      "minConfigs": 2,
+      "role": "competitor"
     }
   ],
   "upstreamHarnesses": [
@@ -124,14 +136,5 @@
       "releasePublishedAt": "2026-05-22"
     }
   ],
-  "upcomingWatchlist": [
-    {
-      "id": "zevm",
-      "name": "ZEVM",
-      "ownerRepo": "evmts/zevm",
-      "repo": "https://github.com/evmts/zevm",
-      "currentStatus": "v0.1.0 (pre-mainnet-sync)",
-      "inclusionCriteria": "Larger-than-RAM on-disk trie paging and Osaka mainnet state-test gate completion"
-    }
-  ]
+  "upcomingWatchlist": []
 }

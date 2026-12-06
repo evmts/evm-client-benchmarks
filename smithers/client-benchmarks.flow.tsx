@@ -35,6 +35,7 @@ export const CLIENT_TARGETS: readonly ClientTarget[] = [
   { id: "besu", name: "Hyperledger Besu", repo: "https://github.com/besu-eth/besu", minConfigs: 2 },
   { id: "erigon", name: "Erigon", repo: "https://github.com/erigontech/erigon", minConfigs: 2 },
   { id: "ethrex", name: "Ethrex", repo: "https://github.com/lambdaclass/ethrex", minConfigs: 2 },
+  { id: "zevm", name: "ZEVM", repo: "https://github.com/evmts/zevm", minConfigs: 2 },
 ];
 
 export function renderClientChampionPrompt(target: ClientTarget): string {

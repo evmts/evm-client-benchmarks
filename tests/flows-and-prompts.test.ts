@@ -10,7 +10,7 @@ import researchControversiesFlow from "../smithers/research-controversies.flow.t
 const ROOT = resolve(import.meta.dir, "..");
 
 describe("Smithers flow specs, client registry & champion prompts", () => {
-  test("CLIENT_TARGETS contains all 8 clients with canonical repos (including besu-eth/besu)", () => {
+  test("CLIENT_TARGETS contains all 9 clients with canonical repos (including besu-eth/besu and evmts/zevm)", () => {
     const ids = CLIENT_TARGETS.map((t) => t.id);
     expect(ids).toEqual([
       "geth",
@@ -21,6 +21,7 @@ describe("Smithers flow specs, client registry & champion prompts", () => {
       "besu",
       "erigon",
       "ethrex",
+      "zevm",
     ]);
 
     const besu = CLIENT_TARGETS.find((t) => t.id === "besu");

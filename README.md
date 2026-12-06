@@ -1,6 +1,6 @@
 # `evm-client-benchmarks`
 
-Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and orchestrated with [Smithers](https://smithers.sh) durable workflows.
+Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`, `zevm`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and orchestrated with [Smithers](https://smithers.sh) durable workflows.
 
 > **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, fuzz, formal, and documentation gates run deterministically via `bun run verify` and `bun run verify:formal`.
 
@@ -8,7 +8,7 @@ Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine
 
 `evmts/evm-client-benchmarks` sits at the intersection of the Tevm Ethereum stack and Smithers durable execution:
 
-- **Tevm Execution Benchmarking (`evmts/*`):** Applies the shared controversy-first methodology from [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) to full Ethereum execution clients over the Engine API (`engine_newPayloadV4` + `engine_forkchoiceUpdatedV3`), comparing canonical Geth, Reth, Nethermind, Besu, Erigon, and Ethrex alongside Reth EVM engine swaps ([Guillotine](https://guillotine.tevm.sh), `alloy-rs/evm2` / [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)) and tracking [ZEVM](https://zevm.sh) on the upcoming client watchlist.
+- **Tevm Execution Benchmarking (`evmts/*`):** Applies the shared controversy-first methodology from [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) to full Ethereum execution clients over the Engine API (`engine_newPayloadV4` + `engine_forkchoiceUpdatedV3`), comparing canonical Geth, Reth, Nethermind, Besu, Erigon, Ethrex, and [ZEVM](https://zevm.sh) (`flat_lsm` FlatDB + PathTrie + Native LSM + Guillotine EVM) alongside Reth EVM engine swaps ([Guillotine](https://guillotine.tevm.sh), `alloy-rs/evm2` / [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)).
 - **[Smithers](https://smithers.sh) Durable Orchestration (`smithers/`, `.smithers/`):** Encodes Phase-0 controversy research ([`smithers/research-controversies.flow.tsx`](./smithers/research-controversies.flow.tsx)), parallel per-client champion runs ([`smithers/client-benchmarks.flow.tsx`](./smithers/client-benchmarks.flow.tsx)), and scheduled release-drift / gardening jobs ([`.smithers/workflows/versions-drift.ts`](./.smithers/workflows/versions-drift.ts), [`.smithers/workflows/gardening.ts`](./.smithers/workflows/gardening.ts)) so multi-hour syncs, replays, and tamper-checked verification runs cache completed steps and resume cleanly.
 
 ## Client Version Matrix
@@ -25,14 +25,15 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 | `besu` | Hyperledger Besu | [besu-eth/besu](https://github.com/besu-eth/besu) | `26.11.3` (2026-11-27) | Java (JVM) | Bonsai Trie + RocksDB | 2 |
 | `erigon` | Erigon | [erigontech/erigon](https://github.com/erigontech/erigon) | `v3.8.3` (2026-12-02) | Go | MDBX + Erigon 3 Snapshots | 2 |
 | `ethrex` | Ethrex | [lambdaclass/ethrex](https://github.com/lambdaclass/ethrex) | `v33.0.0` (2026-11-28) | Rust | MDBX / RocksDB + LEVM | 2 |
+| `zevm` | ZEVM | [evmts/zevm](https://github.com/evmts/zevm) | `v0.2.0` (2026-12-06) | Zig | FlatDB + PathTrie + Native LSM + Guillotine EVM | 2 |
 
 **Upstream Harness & Hardware References:**
 - [ethpandaops/benchmarkoor](https://github.com/ethpandaops/benchmarkoor) (`v0.1.0`, 2026-02-17)
 - [NethermindEth/gas-benchmarks](https://github.com/NethermindEth/gas-benchmarks) (`amsterdam-repricings-v5.2.0`, 2026-05-22)
 - [EIP-7870 Hardware and Bandwidth Recommendations](https://eips.ethereum.org/EIPS/eip-7870) (Living informational spec)
 
-**Upcoming Client Watchlist:**
-- **`zevm`** ([ZEVM](https://zevm.sh) / [evmts/zevm](https://github.com/evmts/zevm), `v0.1.0`, Zig): Tracked in [`clients/versions.json`](./clients/versions.json) for full-node benchmarking once larger-than-RAM on-disk trie paging and Osaka mainnet state-test gates complete.
+**Interactive Visual Benchmark Dashboard:**
+- [`site/public/index.html`](./site/public/index.html) (`site/spec.md`): Guillotine-grade dark-editorial dashboard displaying live on-disk Engine API (`engine_newPayloadV3` & `NP+FCU`), per-stage nanosecond telemetry flame bars, flood-style concurrent JSON-RPC throughput, and 0-diff canonical `stateRoot` parity witnesses (powered by `scripts/import-cross-client.ts`).
 
 ## Repository Layout
 
