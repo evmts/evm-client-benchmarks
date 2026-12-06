@@ -12,14 +12,20 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "test:fuzz": "bun scripts/fuzz.ts",
+    "test:fuzz": "bun scripts/fuzz.ts && bun scripts/fuzz-adversarial.ts",
+    "test:fuzz:lean": "bun scripts/fuzz-lean-differential.ts",
     "bench": "bun bench/run.ts",
     "verify:state-root-parity": "bun scripts/verify-state-root-parity.ts",
     "verify:docs": "bun scripts/verify-docs.ts",
-    "verify:formal": "cd formal && lake build --wfail",
+    "verify:formal": "cd formal && lake build --wfail && lake env lean Audit.lean",
+    "verify:smt": "python3 verify/smt/run_smt_suite.py",
+    "verify:smt:check": "python3 verify/smt/run_smt_suite.py --check",
+    "verify:safety": "python3 scripts/check-safety-audit.py",
+    "verify:claims": "python3 scripts/check-quality-claims.py",
     "check:versions": "bun scripts/check-client-versions.ts",
     "build": "bun scripts/build-site-data.ts",
-    "verify": "bun run typecheck && bun test && bun run test:fuzz && bun run bench -- --smoke && bun run verify:docs && bun run check:versions -- --offline && bun run verify:state-root-parity -- --allow-empty && bun run build"
+    "verify": "bun run typecheck && bun test && bun run test:fuzz && bun run bench -- --smoke && bun run verify:docs && bun run check:versions -- --offline && bun run verify:state-root-parity -- --allow-empty && bun run build && bun run verify:safety && bun run verify:claims && bun run verify:smt:check",
+    "verify:all": "bun run verify && bun run verify:smt && bun run verify:formal && bun run test:fuzz:lean"
   },
   "devDependencies": {
     "@types/bun": "^1.3.1",

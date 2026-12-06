@@ -128,26 +128,40 @@ const zevmRun = primaryRuns.find((r) => r.key === "zevm-flat");
 const stateRoots = (gethRun?.consensus?.stateRoots ?? zevmRun?.consensus?.stateRoots ?? {}) as Record<string, string>;
 
 // Verify all primary runs have matching canonical genesisHash, validPayloads, headHash, and headStateRoot.
+// A field is compared whenever both sides report it, including falsy reports such as
+// `validPayloads: 0` or an empty hash: those are mismatches, not absent evidence.
 const refConsensus = gethRun?.consensus ?? zevmRun?.consensus;
+const CONSENSUS_FIELDS = ["genesisHash", "headHash", "headStateRoot", "validPayloads"] as const;
 for (const r of primaryRuns) {
   if (r.consensus && r.consensus.verified === false) {
     throw new Error(`Refusing to import unverified consensus run for ${r.key}`);
   }
   if (refConsensus && r.consensus) {
-    if (refConsensus.genesisHash && r.consensus.genesisHash && r.consensus.genesisHash !== refConsensus.genesisHash) {
-      throw new Error(`genesisHash mismatch for ${r.key}: ${r.consensus.genesisHash} !== ${refConsensus.genesisHash}`);
-    }
-    if (refConsensus.headHash && r.consensus.headHash && r.consensus.headHash !== refConsensus.headHash) {
-      throw new Error(`headHash mismatch for ${r.key}: ${r.consensus.headHash} !== ${refConsensus.headHash}`);
-    }
-    if (refConsensus.headStateRoot && r.consensus.headStateRoot && r.consensus.headStateRoot !== refConsensus.headStateRoot) {
-      throw new Error(`headStateRoot mismatch for ${r.key}: ${r.consensus.headStateRoot} !== ${refConsensus.headStateRoot}`);
-    }
-    if (refConsensus.validPayloads && r.consensus.validPayloads && r.consensus.validPayloads !== refConsensus.validPayloads) {
-      throw new Error(`validPayloads mismatch for ${r.key}: ${r.consensus.validPayloads} !== ${refConsensus.validPayloads}`);
+    for (const field of CONSENSUS_FIELDS) {
+      const want = refConsensus[field];
+      const got = r.consensus[field];
+      if (want !== undefined && want !== null && got !== undefined && got !== null && got !== want) {
+        throw new Error(`${field} mismatch for ${r.key}: ${String(got)} !== ${String(want)}`);
+      }
     }
   }
 }
+
+// A run counts as verified only when it carries its own consensus evidence and that
+// evidence matches the reference head state root. A run with no `consensus` block is
+// imported (its timings are still shown) but is never counted as verified: the
+// dashboard's "BIT-IDENTICAL (n/m)" claim must not include clients that proved nothing.
+const verifiedRuns = primaryRuns.filter((r) => {
+  const c = r.consensus;
+  if (c === undefined || c === null || !refConsensus) return false;
+  if (c.verified === false) return false;
+  if (typeof c.headStateRoot !== "string" || c.headStateRoot.length === 0) return false;
+  // Every field the reference reports must be reported by this run with the same value.
+  return CONSENSUS_FIELDS.every((field) => {
+    const want = refConsensus[field];
+    return want === undefined || want === null || c[field] === want;
+  });
+});
 
 const measuredBlocks = (zevmRun?.blocks ?? []).filter((b) => b.name !== "warmup");
 const parityWitnesses = measuredBlocks.map((b, idx) => ({
@@ -181,7 +195,8 @@ const outDoc = {
         validPayloads: refConsensus.validPayloads ?? measuredBlocks.length + 1,
         headHash: refConsensus.headHash ?? "",
         headStateRoot: refConsensus.headStateRoot ?? "",
-        clientsVerified: primaryRuns.length,
+        clientsVerified: verifiedRuns.length,
+        clientsTotal: primaryRuns.length,
       }
     : null,
   loadavgStart: raw.loadavgStart,
@@ -213,4 +228,6 @@ const outDoc = {
 const absOut = resolve(outPath);
 mkdirSync(dirname(absOut), { recursive: true });
 writeFileSync(absOut, `${JSON.stringify(outDoc, null, 2)}\n`, "utf8");
-console.log(`import-cross-client OK: wrote ${outPath} (${primaryRuns.length} clients, ${parityWitnesses.length} verified blocks).`);
+console.log(
+  `import-cross-client OK: wrote ${outPath} (${primaryRuns.length} clients, ${verifiedRuns.length} with matching consensus evidence, ${parityWitnesses.length} blocks).`,
+);

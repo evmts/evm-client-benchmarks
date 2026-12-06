@@ -21,6 +21,12 @@
   let activeCat = "all";
   let activeMetric = "newPayload";
 
+  // Every value interpolated into innerHTML comes from cross-client-data.json, which
+  // carries strings reported by third-party binaries (web3_clientVersion, workload and
+  // RPC method names, CPU model). Escape all of them: none may be parsed as markup.
+  const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" };
+  const esc = (v) => String(v).replace(/[&<>"'`]/g, (c) => HTML_ESCAPES[c]);
+
   const fmtMgas = (v) => (v >= 1000 ? v.toFixed(0) : v.toFixed(1));
   const fmtRps = (v) => Math.round(v).toLocaleString("en-US");
   const geomean = (xs) => Math.exp(xs.reduce((a, b) => a + Math.log(Math.max(b, 1e-6)), 0) / xs.length);
@@ -61,11 +67,11 @@
   function renderHero(data) {
     const strip = document.getElementById("hardware-strip");
     strip.innerHTML = [
-      `<span>CPU: <strong>${data.cpuModel} (${data.cpus} threads)</strong></span>`,
-      `<span>Storage: <strong>${data.storageMode.toUpperCase()}</strong></span>`,
-      `<span>Prestate: <strong>${data.extraAccounts.toLocaleString()} accts / ${data.extraHolders.toLocaleString()} ERC-20 slots</strong></span>`,
-      `<span>Rounds: <strong>${data.rounds} (median)</strong></span>`,
-      `<span>Recorded: <strong>${new Date(data.timestamp).toISOString().slice(0, 16).replace("T", " ")} UTC</strong></span>`,
+      `<span>CPU: <strong>${esc(data.cpuModel)} (${esc(data.cpus)} threads)</strong></span>`,
+      `<span>Storage: <strong>${esc(String(data.storageMode).toUpperCase())}</strong></span>`,
+      `<span>Prestate: <strong>${esc(data.extraAccounts.toLocaleString())} accts / ${esc(data.extraHolders.toLocaleString())} ERC-20 slots</strong></span>`,
+      `<span>Rounds: <strong>${esc(data.rounds)} (median)</strong></span>`,
+      `<span>Recorded: <strong>${esc(new Date(data.timestamp).toISOString().slice(0, 16).replace("T", " "))} UTC</strong></span>`,
     ].join("");
 
     const byKey = Object.fromEntries(data.runs.map((r) => [r.key, r]));
@@ -117,9 +123,9 @@
       .map(
         (c) => `
       <div class="kpi-card ${c.accent ? "accent" : ""}">
-        <div class="kpi-label">${c.label}</div>
-        <div class="kpi-value">${c.value}</div>
-        <div class="kpi-sub">${c.sub}</div>
+        <div class="kpi-label">${esc(c.label)}</div>
+        <div class="kpi-value">${esc(c.value)}</div>
+        <div class="kpi-sub">${esc(c.sub)}</div>
       </div>`,
       )
       .join("");
@@ -129,7 +135,7 @@
         (k) => `
       <span class="legend-item">
         <span class="swatch" style="background:${CLIENT_META[k].color}"></span>
-        <span>${CLIENT_META[k].label} <span class="mono" style="color:var(--text-dim);font-size:11px">(${byKey[k].clientVersion || k})</span></span>
+        <span>${CLIENT_META[k].label} <span class="mono" style="color:var(--text-dim);font-size:11px">(${esc(byKey[k].clientVersion || k)})</span></span>
       </span>`,
       )
       .join("");
@@ -176,10 +182,10 @@
         return `
         <article class="wl-card">
           <div class="wl-header">
-            <span class="wl-name">${zb.name}</span>
-            <span class="wl-badge ${isWin ? "" : "neutral"}">${badgeText}</span>
+            <span class="wl-name">${esc(zb.name)}</span>
+            <span class="wl-badge ${isWin ? "" : "neutral"}">${esc(badgeText)}</span>
           </div>
-          <div class="wl-meta">${(zb.gasUsed / 1e6).toFixed(2)}M gas · ${zb.txCount.toLocaleString()} txs · ${categoryOf(zb)}</div>
+          <div class="wl-meta">${(zb.gasUsed / 1e6).toFixed(2)}M gas · ${esc(zb.txCount.toLocaleString())} txs · ${categoryOf(zb)}</div>
           ${rows
             .map((r) => {
               const pct = Math.max(2, (r.val / maxVal) * 100);
@@ -190,7 +196,7 @@
                 <div class="bar-track">
                   <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${CLIENT_META[r.key].color}"></div>
                 </div>
-                <div class="bar-val">${valStr} <small>(${r.aux})</small></div>
+                <div class="bar-val">${esc(valStr)} <small>(${esc(r.aux)})</small></div>
               </div>`;
             })
             .join("")}
@@ -224,7 +230,7 @@
           .join("");
         return `
         <div class="stage-row">
-          <div class="mono" style="font-size:12.5px">${b.name}</div>
+          <div class="mono" style="font-size:12.5px">${esc(b.name)}</div>
           <div class="stage-bar">${segs}</div>
           <div class="mono" style="text-align:right;font-size:12px;color:var(--text-muted)">${total.toFixed(1)} ms</div>
         </div>`;
@@ -252,7 +258,7 @@
         return `
         <article class="wl-card">
           <div class="wl-header">
-            <span class="wl-name">${zm.name}</span>
+            <span class="wl-name">${esc(zm.name)}</span>
             <span class="wl-badge">${ratio.toFixed(1)}× vs Geth</span>
           </div>
           <div class="wl-meta">8 concurrent HTTP/1.1 keep-alive workers · 2s window</div>
@@ -295,9 +301,9 @@
         const bestNp = Math.max(...npVals.map((x) => x.newPayloadMgasS));
         const bestE2e = Math.max(...npVals.map((x) => x.endToEndMgasS));
         return `<tr>
-          <td class="mono">${zb.name}</td>
+          <td class="mono">${esc(zb.name)}</td>
           <td class="num mono">${(zb.gasUsed / 1e6).toFixed(2)}M</td>
-          <td class="num mono">${zb.txCount}</td>
+          <td class="num mono">${esc(zb.txCount)}</td>
           ${npVals
             .map(
               (b) =>
@@ -320,10 +326,10 @@
     const cons = data.consensus;
     const summaryRow = cons && cons.headStateRoot
       ? `<tr style="background:rgba(16,185,129,0.06)">
-          <td class="mono" colspan="2"><strong>Canonical Chain Tip (${cons.validPayloads} payloads)</strong></td>
-          <td class="mono" colspan="2" style="font-size:11px;color:var(--text-muted)">headHash ${cons.headHash.slice(0, 18)}…</td>
-          <td class="mono" style="color:var(--emerald);font-weight:600">${cons.headStateRoot}</td>
-          <td><span class="ok-pill">BIT-IDENTICAL (${cons.clientsVerified}/${cons.clientsVerified})</span></td>
+          <td class="mono" colspan="2"><strong>Canonical Chain Tip (${esc(cons.validPayloads)} payloads)</strong></td>
+          <td class="mono" colspan="2" style="font-size:11px;color:var(--text-muted)">headHash ${esc(String(cons.headHash).slice(0, 18))}…</td>
+          <td class="mono" style="color:var(--emerald);font-weight:600">${esc(cons.headStateRoot)}</td>
+          <td><span class="ok-pill">${cons.clientsVerified === (cons.clientsTotal ?? cons.clientsVerified) ? "BIT-IDENTICAL" : "PARTIAL EVIDENCE"} (${esc(cons.clientsVerified)}/${esc(cons.clientsTotal ?? cons.clientsVerified)})</span></td>
         </tr>`
       : "";
     document.getElementById("parity-table").innerHTML = `
@@ -340,11 +346,11 @@
         ${witnesses
           .map(
             (w) => `<tr>
-          <td class="mono">#${w.blockNumber}</td>
-          <td class="mono">${w.name}</td>
-          <td class="num mono">${w.txCount}</td>
-          <td class="num mono">${w.gasUsed.toLocaleString()}</td>
-          <td class="mono" style="color:var(--text-muted)">${w.stateRoot}</td>
+          <td class="mono">#${esc(w.blockNumber)}</td>
+          <td class="mono">${esc(w.name)}</td>
+          <td class="num mono">${esc(w.txCount)}</td>
+          <td class="num mono">${esc(w.gasUsed.toLocaleString())}</td>
+          <td class="mono" style="color:var(--text-muted)">${esc(w.stateRoot)}</td>
           <td><span class="ok-pill">0-DIFF VALID (${keys.length}/${keys.length})</span></td>
         </tr>`,
           )

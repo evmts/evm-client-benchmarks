@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "bench/**/*.ts", "smithers/**/*.tsx", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "bench/**/*.ts", "smithers/**/*.tsx", "tests/**/*.ts", ".agents/uphill/metrics/*.ts"]
 }

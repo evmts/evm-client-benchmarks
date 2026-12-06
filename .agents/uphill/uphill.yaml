@@ -1,0 +1,99 @@
+# .agents/uphill/uphill.yaml — Continuous metrics and hill climbing for evmts/evm-client-benchmarks.
+# Scripts run from the repository root and append metric lines to $UPHILL_METRICS.
+
+safety:
+  title: Safety & Trust Boundaries
+  description: Fail-closed parity gates, zero unaudited trust-boundary operations, and no escape hatches from the type checker.
+  run: bun .agents/uphill/metrics/safety.ts
+  # The validators take `unknown` and narrow it; `any` would silently disable those checks.
+  ts-no-any:
+    description: Never use the `any` type in src/*.ts gate modules; accept `unknown` and narrow it explicitly.
+    weight: 2
+  # @ts-ignore, @ts-expect-error, @ts-nocheck, and eslint-disable hide exactly the defects the audit looks for.
+  ts-no-suppressions:
+    description: Never add @ts-ignore, @ts-expect-error, @ts-nocheck, or eslint-disable to production TypeScript.
+    weight: 2
+  # SAFETY.md must list every scope that reads files, parses JSON, casts, exits, spawns, or writes HTML, with its exact operation signature.
+  safety-audit-drift:
+    description: Keep SAFETY.md in exact sync with the sources; update the registry row and its evidence whenever an audited scope changes.
+    weight: 3
+  # Count of `as T` casts and postfix `!` assertions per gate module; each one is a place the compiler is told to trust the author.
+  unchecked-assertions:
+    description: Reduce `as` casts and non-null `!` assertions in src/*.ts by narrowing with type guards instead.
+    poor: 30
+  # An empty catch block turns a failed gate into a silent pass.
+  ts-no-empty-catch:
+    description: Never swallow an error with an empty catch block in production TypeScript.
+    weight: 2
+
+verification:
+  title: Verification & Tests
+  description: Lean 4 proofs, source-pinned SMT-LIB2 proofs, and deterministic tests of the offline gates.
+  run: bun .agents/uphill/metrics/verification.ts
+  # Every Lean file in formal/ must be free of sorry, admit, native_decide, and custom axioms.
+  lean-no-sorry:
+    description: Never commit `sorry`, `admit`, `native_decide`, or a custom `axiom` in formal/**/*.lean; close every proof.
+    weight: 3
+  # Count of Lean 4 theorems in formal/.
+  lean-theorems:
+    description: Expand Lean 4 theorem coverage in formal/ for the parity gate, quantiles, ranking, and the client manifest.
+    better: higher
+    poor: 40
+  # Count of SMT-LIB2 theorems in verify/smt/proofs/ (vacuity and counterexample companions excluded).
+  smt-proofs:
+    description: Add source-pinned SMT-LIB2 proofs in verify/smt/ for arithmetic and comparison logic in src/.
+    better: higher
+    poor: 12
+  # model_pins.json and the committed .smt2 files must match what run_smt_suite.py generates from the current sources.
+  smt-pin-drift:
+    description: Re-review the SMT model and run --update-pins / --emit whenever a pinned source function changes.
+    weight: 3
+  # Count of production declarations whose exact source text is hashed in model_pins.json.
+  smt-source-pins:
+    description: Pin every production function an SMT theorem models so source drift fails CI.
+    better: higher
+    poor: 6
+  # Every exported function in src/ must be referenced by name in at least one test file.
+  exported-functions-tested:
+    description: Reference every exported src/*.ts function by name in at least one tests/*.test.ts file.
+    weight: 2
+  # Count of test(...) declarations in tests/.
+  test-cases:
+    description: Add a failing regression test in tests/ before fixing any gate, statistics, or dashboard defect.
+    better: higher
+    poor: 20
+
+documentation:
+  title: Documentation
+  description: Spec-is-source coverage, link integrity, and zero-drift quality numbers.
+  run: bun .agents/uphill/metrics/documentation.ts
+  # AGENTS.md invariant 4: every documented directory carries spec.md.
+  spec-coverage:
+    description: Maintain spec.md in the root and in clients/, formal/, harnesses/, prompts/, research/, results/, site/, smithers/, and verify/smt/.
+    weight: 2
+  # Every relative Markdown link must resolve to a file in the repository.
+  broken-links:
+    description: Fix broken relative links in every Markdown file.
+    weight: 2
+  # The README quality table must quote the counts measured by scripts/check-quality-claims.py.
+  quality-claims:
+    description: Keep every count in the README quality table equal to the value measured from the repository.
+    weight: 2
+
+footprint:
+  title: Footprint & Modularity
+  description: Module and function size limits that keep the gates reviewable.
+  run: bun .agents/uphill/metrics/footprint.ts
+  # Line count per production module in src/ and scripts/.
+  file-lines:
+    description: Keep production modules under 600 lines; split a module when it grows past that.
+    poor: 1200
+  # Longest top-level function per gate module.
+  function-length:
+    description: Keep gate functions under 120 lines; extract per-section validators from long functions.
+    poor: 400
+    weight: 2
+  # The gates must stay free of runtime dependencies.
+  runtime-dependencies:
+    description: Keep package.json free of runtime dependencies; the offline gates use the Bun standard library only.
+    poor: 3

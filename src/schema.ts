@@ -139,6 +139,35 @@ function isNonNegativeFinite(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v) && v >= 0;
 }
 
+/**
+ * Integers at or above 2^53 are not exactly representable as IEEE-754 doubles:
+ * `JSON.parse("9007199254740993") === 9007199254740992`. A cross-client `===`
+ * on such values cannot tell two different gas totals apart, so block numbers
+ * and `gasUsed` must be safe integers before the 0-diff gate compares them.
+ */
+function isSafeNonNegativeInteger(v: unknown): v is number {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null;
+}
+
+/**
+ * Total rendering of an untrusted value for a diagnostic message. `String(x)` and
+ * template interpolation call `x.toString`, which throws for JSON such as
+ * `{"toString": null}`; this never throws, so a report is always produced.
+ */
+function show(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (typeof v !== "object" || v === null) return String(v);
+  try {
+    return JSON.stringify(v) ?? "[object]";
+  } catch {
+    return "[unprintable]";
+  }
+}
+
 function validateEngineRegime(
   raw: unknown,
   path: string,
@@ -339,7 +368,7 @@ export function validateClientResult(
     issues.push({
       category: "multi_config",
       path: "$.configs",
-      message: `${String(doc.clientId)} requires at least ${requiredMinConfigs} configurations, got ${doc.configs.length}`,
+      message: `${show(doc.clientId)} requires at least ${requiredMinConfigs} configurations, got ${doc.configs.length}`,
     });
   }
 
@@ -442,7 +471,7 @@ export function validateClientResult(
           issues.push({
             category: "state_root_parity",
             path: `${cfgPath}.parity.verifiedBlockCount`,
-            message: `verifiedBlockCount (${String(parity.verifiedBlockCount)}) does not match blocks.length (${blocks.length})`,
+            message: `verifiedBlockCount (${show(parity.verifiedBlockCount)}) does not match blocks.length (${blocks.length})`,
           });
         }
         let prevBlockNum: number | null = null;
@@ -453,7 +482,7 @@ export function validateClientResult(
             issues.push({ category: "state_root_parity", path: blkPath, message: "block witness must be an object" });
             continue;
           }
-          if (!Number.isInteger(blk.blockNumber) || (blk.blockNumber as number) < 0) {
+          if (!isSafeNonNegativeInteger(blk.blockNumber)) {
             issues.push({ category: "state_root_parity", path: `${blkPath}.blockNumber`, message: "blockNumber must be integer >= 0" });
           } else if (prevBlockNum !== null && (blk.blockNumber as number) <= prevBlockNum) {
             issues.push({
@@ -469,28 +498,28 @@ export function validateClientResult(
             issues.push({
               category: "engine_status",
               path: `${blkPath}.status`,
-              message: `block ${String(blk.blockNumber)} returned Engine status "${String(blk.status)}" (must be "VALID")`,
+              message: `block ${show(blk.blockNumber)} returned Engine status "${show(blk.status)}" (must be "VALID")`,
             });
           }
           if (!isNonEmptyString(blk.stateRoot) || !BYTES32_HEX_RE.test(blk.stateRoot)) {
             issues.push({
               category: "state_root_parity",
               path: `${blkPath}.stateRoot`,
-              message: `block ${String(blk.blockNumber)} stateRoot must be a 32-byte 0x hex hash`,
+              message: `block ${show(blk.blockNumber)} stateRoot must be a 32-byte 0x hex hash`,
             });
           }
           if (!isNonEmptyString(blk.receiptsRoot) || !BYTES32_HEX_RE.test(blk.receiptsRoot)) {
             issues.push({
               category: "state_root_parity",
               path: `${blkPath}.receiptsRoot`,
-              message: `block ${String(blk.blockNumber)} receiptsRoot must be a 32-byte 0x hex hash`,
+              message: `block ${show(blk.blockNumber)} receiptsRoot must be a 32-byte 0x hex hash`,
             });
           }
-          if (!isNonNegativeFinite(blk.gasUsed)) {
+          if (!isSafeNonNegativeInteger(blk.gasUsed)) {
             issues.push({
               category: "state_root_parity",
               path: `${blkPath}.gasUsed`,
-              message: `block ${String(blk.blockNumber)} gasUsed must be >= 0`,
+              message: `block ${show(blk.blockNumber)} gasUsed must be a safe integer >= 0 (exact below 2^53)`,
             });
           }
         }
@@ -501,7 +530,7 @@ export function validateClientResult(
           issues.push({
             category: "state_root_parity",
             path: `${cfgPath}.parity.startBlock`,
-            message: `startBlock (${String(parity.startBlock)}) must match first block (${String(first.blockNumber)})`,
+            message: `startBlock (${show(parity.startBlock)}) must match first block (${show(first.blockNumber)})`,
           });
         }
         if (last) {
@@ -509,7 +538,7 @@ export function validateClientResult(
             issues.push({
               category: "state_root_parity",
               path: `${cfgPath}.parity.endBlock`,
-              message: `endBlock (${String(parity.endBlock)}) must match last block (${String(last.blockNumber)})`,
+              message: `endBlock (${show(parity.endBlock)}) must match last block (${show(last.blockNumber)})`,
             });
           }
           if (
@@ -574,11 +603,16 @@ export function validateClientResult(
  *  1. Every client file passes `validateClientResult`.
  *  2. Cross-client canonical `stateRoot`, `receiptsRoot`, and `gasUsed` match
  *     bit-for-bit on every shared block number across every client & config!
- *  3. Hardware fairness parity: identical pruningMode, preSyncedHeight, and
- *     cgroupMemoryLimitGiB across clients within the same track.
+ *  3. Fairness parity: identical pruningMode, preSyncedHeight, cgroupMemoryLimitGiB,
+ *     hardfork, and block-number window across clients within the same track.
  *  4. Optional strict completeness: every target in CLIENT_TARGETS is present
  *     (and canonical baseline `geth` is never omitted).
  */
+function describeWindow(numbers: readonly unknown[]): string {
+  if (numbers.length === 0) return "0 blocks";
+  return `${numbers.length} block(s) [${show(numbers[0])}..${show(numbers[numbers.length - 1])}]`;
+}
+
 export function validateSuiteParity(
   files: readonly unknown[],
   options: {
@@ -615,6 +649,13 @@ export function validateSuiteParity(
     { pruningMode: string; preSyncedHeight: number; cgroupMemoryLimitGiB: number; source: string }
   >();
 
+  // Track-scoped reference block window: track -> block numbers of the first config seen
+  const trackWindow = new Map<string, { numbers: readonly unknown[]; source: string }>();
+  // Track-scoped hardfork: track -> hardfork of the first client seen
+  const trackHardfork = new Map<string, { hardfork: string; source: string }>();
+  // Track-scoped client membership, for the per-track geth baseline requirement
+  const trackClients = new Map<string, Set<string>>();
+
   for (let f = 0; f < files.length; f++) {
     const file = files[f];
     const single = validateClientResult(file, { targets });
@@ -636,19 +677,41 @@ export function validateSuiteParity(
 
     if (typeof file !== "object" || file === null) continue;
     const typed = file as Partial<ClientBenchmarkResultFile>;
-    if (typed.clientId) {
-      if (seenClientIds.has(typed.clientId)) {
+    const trackKey = typeof typed.track === "string" ? typed.track : "unknown";
+    let membership = trackClients.get(trackKey);
+    if (!membership) {
+      membership = new Set();
+      trackClients.set(trackKey, membership);
+    }
+    if (typeof typed.clientId === "string" && typed.clientId.length > 0) {
+      // A client may appear once per track: each track needs its own geth baseline, so
+      // uniqueness is scoped to the track rather than to the whole suite.
+      if (membership.has(typed.clientId)) {
         issues.push({
           category: "schema",
           path: `${typed.clientId}`,
-          message: `duplicate result file for clientId "${typed.clientId}"`,
+          message: `duplicate result file for clientId "${typed.clientId}" in track "${trackKey}"`,
         });
       }
+      membership.add(typed.clientId);
       seenClientIds.add(typed.clientId);
     }
 
-    const trackKey = typed.track ?? "unknown";
-    if (typed.hardware) {
+    // One track is one workload under one rule set: clients that replayed the same
+    // block window under different hardforks did not execute the same benchmark.
+    if (typeof typed.hardfork === "string") {
+      const refFork = trackHardfork.get(trackKey);
+      if (!refFork) {
+        trackHardfork.set(trackKey, { hardfork: typed.hardfork, source: clientId });
+      } else if (refFork.hardfork !== typed.hardfork) {
+        issues.push({
+          category: "hardware_fairness",
+          path: `${clientId}.hardfork`,
+          message: `hardfork "${typed.hardfork}" mismatches ${refFork.source} ("${refFork.hardfork}") within track "${trackKey}"`,
+        });
+      }
+    }
+    if (isRecord(typed.hardware)) {
       const ref = trackFairness.get(trackKey);
       if (!ref) {
         trackFairness.set(trackKey, {
@@ -662,21 +725,21 @@ export function validateSuiteParity(
           issues.push({
             category: "hardware_fairness",
             path: `${clientId}.hardware.pruningMode`,
-            message: `pruningMode "${typed.hardware.pruningMode}" mismatches ${ref.source} ("${ref.pruningMode}")`,
+            message: `pruningMode "${show(typed.hardware.pruningMode)}" mismatches ${ref.source} ("${show(ref.pruningMode)}")`,
           });
         }
         if (typed.hardware.preSyncedHeight !== ref.preSyncedHeight) {
           issues.push({
             category: "hardware_fairness",
             path: `${clientId}.hardware.preSyncedHeight`,
-            message: `preSyncedHeight ${typed.hardware.preSyncedHeight} mismatches ${ref.source} (${ref.preSyncedHeight})`,
+            message: `preSyncedHeight ${show(typed.hardware.preSyncedHeight)} mismatches ${ref.source} (${show(ref.preSyncedHeight)})`,
           });
         }
         if (typed.hardware.cgroupMemoryLimitGiB !== ref.cgroupMemoryLimitGiB) {
           issues.push({
             category: "hardware_fairness",
             path: `${clientId}.hardware.cgroupMemoryLimitGiB`,
-            message: `cgroupMemoryLimitGiB ${typed.hardware.cgroupMemoryLimitGiB} mismatches ${ref.source} (${ref.cgroupMemoryLimitGiB})`,
+            message: `cgroupMemoryLimitGiB ${show(typed.hardware.cgroupMemoryLimitGiB)} mismatches ${ref.source} (${show(ref.cgroupMemoryLimitGiB)})`,
           });
         }
       }
@@ -688,9 +751,41 @@ export function validateSuiteParity(
       trackConsensus.set(trackKey, consensusMap);
     }
 
-    for (const cfg of typed.configs ?? []) {
-      const cfgSource = `${clientId}/${cfg.id}`;
-      for (const blk of cfg.parity?.blocks ?? []) {
+    // Malformed entries were already reported by validateClientResult above; skip
+    // them here instead of dereferencing `null` so the gate reports, never crashes.
+    const rawConfigs: readonly unknown[] = Array.isArray(typed.configs) ? typed.configs : [];
+    for (const rawCfg of rawConfigs) {
+      if (!isRecord(rawCfg)) continue;
+      const cfgSource = `${clientId}/${show(rawCfg.id)}`;
+      const rawParity = rawCfg.parity;
+      const rawBlocks: readonly unknown[] =
+        isRecord(rawParity) && Array.isArray(rawParity.blocks) ? rawParity.blocks : [];
+
+      // Identical block-window gate: every config of every client in a track must
+      // replay exactly the same block numbers in the same order. Without it a client
+      // that reports a shorter or disjoint window shares no block with the baseline
+      // and the per-block consensus check below passes vacuously.
+      const windowNumbers: unknown[] = rawBlocks.map((b) => (isRecord(b) ? b.blockNumber : undefined));
+      const refWindow = trackWindow.get(trackKey);
+      if (!refWindow) {
+        trackWindow.set(trackKey, { numbers: windowNumbers, source: cfgSource });
+      } else {
+        const sameWindow =
+          refWindow.numbers.length === windowNumbers.length &&
+          refWindow.numbers.every((n, idx) => typeof n === "number" && n === windowNumbers[idx]);
+        if (!sameWindow) {
+          issues.push({
+            category: "cross_client_consensus",
+            path: `${cfgSource}.parity.blocks`,
+            message: `block window mismatch: ${cfgSource} replayed ${describeWindow(windowNumbers)} vs ${refWindow.source} ${describeWindow(refWindow.numbers)} (every client and config must replay the identical block window)`,
+          });
+        }
+      }
+
+      for (const rawBlk of rawBlocks) {
+        if (!isRecord(rawBlk)) continue;
+        const blk = rawBlk as unknown as BlockParityWitness;
+        const bn = show(blk.blockNumber);
         const sr = typeof blk.stateRoot === "string" ? blk.stateRoot.toLowerCase() : "";
         const rr = typeof blk.receiptsRoot === "string" ? blk.receiptsRoot.toLowerCase() : "";
 
@@ -700,15 +795,22 @@ export function validateSuiteParity(
           if (sr !== expectedCanonical.stateRoot.toLowerCase()) {
             issues.push({
               category: "state_root_parity",
-              path: `${cfgSource}.block[${blk.blockNumber}].stateRoot`,
+              path: `${cfgSource}.block[${bn}].stateRoot`,
               message: `stateRoot ${sr} does not match canonical oracle ${expectedCanonical.stateRoot.toLowerCase()}`,
             });
           }
           if (rr !== expectedCanonical.receiptsRoot.toLowerCase()) {
             issues.push({
               category: "state_root_parity",
-              path: `${cfgSource}.block[${blk.blockNumber}].receiptsRoot`,
+              path: `${cfgSource}.block[${bn}].receiptsRoot`,
               message: `receiptsRoot ${rr} does not match canonical oracle ${expectedCanonical.receiptsRoot.toLowerCase()}`,
+            });
+          }
+          if (expectedCanonical.gasUsed !== undefined && blk.gasUsed !== expectedCanonical.gasUsed) {
+            issues.push({
+              category: "state_root_parity",
+              path: `${cfgSource}.block[${bn}].gasUsed`,
+              message: `gasUsed ${show(blk.gasUsed)} does not match canonical oracle ${expectedCanonical.gasUsed}`,
             });
           }
         }
@@ -726,22 +828,22 @@ export function validateSuiteParity(
           if (existing.stateRoot !== sr) {
             issues.push({
               category: "cross_client_consensus",
-              path: `${cfgSource}.block[${blk.blockNumber}].stateRoot`,
-              message: `cross-client stateRoot divergence at block ${blk.blockNumber}: ${cfgSource} produced ${sr} vs ${existing.source} ${existing.stateRoot}`,
+              path: `${cfgSource}.block[${bn}].stateRoot`,
+              message: `cross-client stateRoot divergence at block ${bn}: ${cfgSource} produced ${sr} vs ${existing.source} ${existing.stateRoot}`,
             });
           }
           if (existing.receiptsRoot !== rr) {
             issues.push({
               category: "cross_client_consensus",
-              path: `${cfgSource}.block[${blk.blockNumber}].receiptsRoot`,
-              message: `cross-client receiptsRoot divergence at block ${blk.blockNumber}: ${cfgSource} produced ${rr} vs ${existing.source} ${existing.receiptsRoot}`,
+              path: `${cfgSource}.block[${bn}].receiptsRoot`,
+              message: `cross-client receiptsRoot divergence at block ${bn}: ${cfgSource} produced ${rr} vs ${existing.source} ${existing.receiptsRoot}`,
             });
           }
           if (existing.gasUsed !== blk.gasUsed) {
             issues.push({
               category: "cross_client_consensus",
-              path: `${cfgSource}.block[${blk.blockNumber}].gasUsed`,
-              message: `cross-client gasUsed divergence at block ${blk.blockNumber}: ${cfgSource} reported ${blk.gasUsed} vs ${existing.source} ${existing.gasUsed}`,
+              path: `${cfgSource}.block[${bn}].gasUsed`,
+              message: `cross-client gasUsed divergence at block ${bn}: ${cfgSource} reported ${show(blk.gasUsed)} vs ${existing.source} ${show(existing.gasUsed)}`,
             });
           }
         }
@@ -749,12 +851,26 @@ export function validateSuiteParity(
     }
   }
 
-  if (options.requireGethBaseline !== false && !seenClientIds.has("geth")) {
-    issues.push({
-      category: "multi_config",
-      path: "$",
-      message: 'canonical Ethereum reference baseline "geth" is required in every benchmark suite',
-    });
+  if (options.requireGethBaseline !== false) {
+    if (!seenClientIds.has("geth")) {
+      issues.push({
+        category: "multi_config",
+        path: "$",
+        message: 'canonical Ethereum reference baseline "geth" is required in every benchmark suite',
+      });
+    } else {
+      // Consensus and fairness are scoped per track, so a track without geth has no
+      // canonical baseline even when another track in the same suite carries one.
+      for (const [trackKey, clientIds] of trackClients) {
+        if (!clientIds.has("geth")) {
+          issues.push({
+            category: "multi_config",
+            path: `track[${trackKey}]`,
+            message: `track "${trackKey}" has no canonical "geth" reference baseline (present clients: ${[...clientIds].sort().join(", ")})`,
+          });
+        }
+      }
+    }
   }
 
   if (options.strictAllTargets) {

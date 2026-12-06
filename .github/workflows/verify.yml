@@ -1,0 +1,81 @@
+name: Formal Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'smithers/**'
+      - 'clients/**'
+      - 'formal/**'
+      - 'verify/**'
+      - 'site/public/app.js'
+      - 'SAFETY.md'
+      - 'README.md'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  smt-and-safety-audit:
+    name: SMT-LIB2 Proofs, Source Pins & Safety Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Safety audit linter self-test and zero-drift check
+        run: |
+          python3 scripts/check-safety-audit.py --self-test
+          python3 scripts/check-safety-audit.py --stats
+      - name: Lean hygiene and README quality-claim drift
+        run: python3 scripts/check-quality-claims.py --stats
+      - name: SMT suite fails closed (pins, proofs, manifest, solver)
+        run: python3 verify/smt/run_smt_suite.py --self-test
+      - name: Verify model pins, manifest audit, and SMT-LIB2 proofs (Z3)
+        run: python3 verify/smt/run_smt_suite.py
+
+  lean-4-proofs:
+    name: Lean 4.35.0 Kernel Proofs & Lean <-> TypeScript Differential Oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install elan and the pinned Lean 4 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache Lean toolchain and .lake build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            formal/.lake
+          key: ${{ runner.os }}-lean-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml', 'formal/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-
+      - name: Build and kernel-check every module and the parity_oracle executable
+        working-directory: formal
+        run: lake build --wfail
+      - name: Kernel audit (0 sorry, 0 custom axioms, standard axioms only)
+        working-directory: formal
+        run: lake env lean Audit.lean
+      - run: bun install --frozen-lockfile
+      - name: Lean <-> TypeScript differential oracle fuzz
+        run: bun scripts/fuzz-lean-differential.ts

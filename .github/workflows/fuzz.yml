@@ -1,0 +1,64 @@
+name: Continuous Fuzzing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nightly deep campaign at 03:00 UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      trials:
+        description: 'Trials per fuzzer phase'
+        required: false
+        default: '50000'
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  offline-fuzz:
+    name: Tamper, Adversarial Havoc & Lean Differential Fuzz (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Pull requests and pushes run the default trial counts; the nightly and manual runs go deep.
+      DEEP_TRIALS: ${{ github.event.inputs.trials || '50000' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+
+      - name: Multi-client tamper fuzz (default seed)
+        run: bun scripts/fuzz.ts
+      - name: Adversarial havoc, attack, aggregation, and statistics fuzz (default seed)
+        run: bun scripts/fuzz-adversarial.ts
+
+      - name: Install elan and build the Lean oracle
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd formal && "$HOME/.elan/bin/lake" build --wfail
+      - name: Lean <-> TypeScript differential oracle fuzz (default seed)
+        run: bun scripts/fuzz-lean-differential.ts
+
+      - name: Deep campaign with a fresh seed per run
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          SEED=$(( (GITHUB_RUN_ID % 4294967295) + 1 ))
+          echo "deep fuzz seed=$SEED trials=$DEEP_TRIALS"
+          bun scripts/fuzz.ts --trials "$DEEP_TRIALS" --seed "$SEED"
+          bun scripts/fuzz-adversarial.ts --trials "$DEEP_TRIALS" --seed "$SEED"
+          bun scripts/fuzz-lean-differential.ts --trials "$DEEP_TRIALS" --seed "$SEED"
+
+      - name: Offline benchmark with the 0-tolerance parity gate
+        run: bun bench/run.ts --smoke

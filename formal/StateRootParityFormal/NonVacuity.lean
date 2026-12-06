@@ -1,0 +1,154 @@
+import StateRootParityFormal.Tamper
+import StateRootParityFormal.ConsensusMap
+import StateRootParityFormal.Quantile
+import StateRootParityFormal.Manifest
+
+/-!
+# Constructive non-vacuity witnesses
+
+Every rejection theorem in this library has hypotheses. This module exhibits
+concrete objects that satisfy them, so none of the theorems holds only because
+its hypotheses are contradictory, and exhibits both verdicts of every
+executable gate.
+-/
+
+namespace StateRootParityFormal
+
+def zeroRoot : Bytes32 := ⟨fun _ => 0⟩
+
+/-- A concrete `VALID` block witness. -/
+def witnessBlock (n : Nat) : BlockWitness :=
+  { blockNumber := n, stateRoot := zeroRoot, receiptsRoot := zeroRoot, gasUsed := 21000,
+    status := .valid }
+
+theorem validTrace_single (n : Nat) : ValidTrace [witnessBlock n] := by
+  refine ⟨List.cons_ne_nil _ _, ?_, trivial⟩
+  intro b hb
+  rw [List.mem_singleton] at hb
+  rw [hb]
+  rfl
+
+theorem validTrace_pair : ValidTrace [witnessBlock 1, witnessBlock 2] := by
+  refine ⟨List.cons_ne_nil _ _, ?_, ?_⟩
+  · intro b hb
+    cases List.mem_cons.mp hb with
+    | inl e => rw [e]; rfl
+    | inr h =>
+      rw [List.mem_singleton] at h
+      rw [h]
+      rfl
+  · exact ⟨by decide, trivial⟩
+
+theorem checkSuiteParity_pair_self {t : ClientTrace} (hv : ValidTrace t) :
+    checkSuiteParity [t, t] = true := by
+  rw [checkSuiteParity_iff]
+  refine ⟨List.cons_ne_nil _ _, ?_, ?_⟩
+  · intro t' ht'
+    cases List.mem_cons.mp ht' with
+    | inl e => rw [e]; exact hv
+    | inr h =>
+      rw [List.mem_singleton] at h
+      rw [h]
+      exact hv
+  · intro t₁ h₁ t₂ h₂
+    have e₁ : t₁ = t := by
+      cases List.mem_cons.mp h₁ with
+      | inl e => exact e
+      | inr h => exact List.mem_singleton.mp h
+    have e₂ : t₂ = t := by
+      cases List.mem_cons.mp h₂ with
+      | inl e => exact e
+      | inr h => exact List.mem_singleton.mp h
+    rw [e₁, e₂]
+    exact windowParityEquiv_refl t
+
+/-- **Witness 1**: the verifier accepts a concrete two-client suite. -/
+theorem exists_accepted_suite : ∃ suite, checkSuiteParity suite = true :=
+  ⟨[[witnessBlock 1, witnessBlock 2], [witnessBlock 1, witnessBlock 2]],
+    checkSuiteParity_pair_self validTrace_pair⟩
+
+/-- **Witness 2**: the hypotheses of `single_byte_stateRoot_tamper_rejected` are
+satisfiable, and the tampered suite is a concrete rejected suite. -/
+theorem exists_rejected_tampered_suite :
+    checkSuiteParity
+      [[witnessBlock 1], tamperBlockStateRoot [witnessBlock 1] 0 0 1] = false :=
+  single_byte_stateRoot_tamper_rejected (base := [witnessBlock 1]) (cand := [witnessBlock 1])
+    (windowParityEquiv_refl _) (k := 0) (Nat.zero_lt_succ 0) 0 (mask := 1) (by decide)
+    _ List.mem_cons_self (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 3**: a concrete receipts-root tamper is rejected. -/
+theorem exists_rejected_receipts_tamper :
+    checkSuiteParity
+      [[witnessBlock 1], tamperAt [witnessBlock 1] 0
+        (fun b => { b with receiptsRoot := Bytes32.tamperByte b.receiptsRoot 31 128 })] = false :=
+  single_byte_receiptsRoot_tamper_rejected (base := [witnessBlock 1]) (cand := [witnessBlock 1])
+    (windowParityEquiv_refl _) (k := 0) (Nat.zero_lt_succ 0) 31 (mask := 128) (by decide)
+    _ List.mem_cons_self (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 4**: a concrete `+1 gas` tamper is rejected. -/
+theorem exists_rejected_gas_tamper :
+    checkSuiteParity
+      [[witnessBlock 1], tamperAt [witnessBlock 1] 0
+        (fun b => { b with gasUsed := b.gasUsed + 1 })] = false :=
+  gasUsed_delta_rejected (base := [witnessBlock 1]) (cand := [witnessBlock 1])
+    (windowParityEquiv_refl _) (k := 0) (Nat.zero_lt_succ 0) (delta := 1) (by decide)
+    _ List.mem_cons_self (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 5**: a concrete `SYNCING` status is rejected. -/
+theorem exists_rejected_status_tamper :
+    checkSuiteParity
+      [tamperAt [witnessBlock 1] 0 (fun b => { b with status := .syncing })] = false :=
+  status_tamper_rejected (t := [witnessBlock 1]) (k := 0) (Nat.zero_lt_succ 0)
+    (s := .syncing) (by decide) List.mem_cons_self
+
+/-- **Witness 6**: a concrete truncated window is rejected by the specification. -/
+theorem exists_rejected_truncated_window :
+    checkSuiteParity [[witnessBlock 1, witnessBlock 2], [witnessBlock 2]] = false :=
+  truncated_window_rejected (b := witnessBlock 1) (t := [witnessBlock 2])
+    List.mem_cons_self (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 7**: the same truncated window is accepted by the consensus map fold alone.
+Together with Witness 6 this is the concrete escape closed by the window gate. -/
+theorem truncated_window_passes_map_fold :
+    cmCheck (flattenTraces [[witnessBlock 1, witnessBlock 2], [witnessBlock 2]]) = true :=
+  cmCheck_blind_to_subwindow validTrace_pair.2.2
+    (fun _ hb => List.mem_cons_of_mem _ hb)
+
+/-- **Witness 8**: the audited TypeScript gate model rejects that truncated window. -/
+theorem ts_gate_rejects_truncated_window :
+    tsSuiteCheck [[witnessBlock 1, witnessBlock 2], [witnessBlock 2]] = false := by
+  rw [tsSuiteCheck_eq_checkSuiteParity]
+  exact exists_rejected_truncated_window
+
+/-- **Witness 9**: the audited TypeScript gate model accepts a concrete suite. -/
+theorem ts_gate_accepts_valid_suite :
+    tsSuiteCheck [[witnessBlock 1, witnessBlock 2], [witnessBlock 1, witnessBlock 2]] = true := by
+  rw [tsSuiteCheck_eq_checkSuiteParity]
+  exact checkSuiteParity_pair_self validTrace_pair
+
+/-- **Witness 10**: a concrete sorted sample with its exact scaled quantiles
+(`[10, 20, 30, 40]`: p50 = 25, p95 = 38.5, p99 = 39.7). -/
+theorem quantile_example :
+    SortedLE [10, 20, 30, 40] ∧
+    quantileScaled (nth [10, 20, 30, 40]) 4 50 100 = 2500 ∧
+    quantileScaled (nth [10, 20, 30, 40]) 4 95 100 = 3850 ∧
+    quantileScaled (nth [10, 20, 30, 40]) 4 99 100 = 3970 := by
+  refine ⟨⟨by decide, by decide, by decide, trivial⟩, ?_, ?_, ?_⟩ <;> decide
+
+/-- **Witness 11**: both verdicts of the multi-config gate. -/
+theorem multiConfig_examples :
+    checkMultiConfig 2 [ConfigRole.default, ConfigRole.tuned] = true ∧
+    checkMultiConfig 3 [ConfigRole.default, ConfigRole.tuned] = false ∧
+    checkMultiConfig 2 [ConfigRole.tuned, ConfigRole.tuned] = false ∧
+    checkMultiConfig ClientId.rethGuillotine.minConfigs
+      [ConfigRole.default, ConfigRole.tuned, ConfigRole.tuned] = true := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
+
+/-- **Witness 12**: both verdicts of the ranking comparator. -/
+theorem rank_examples :
+    rankBefore ⟨300, 1, 0⟩ ⟨200, 0, 0⟩ = true ∧
+    rankBefore ⟨200, 0, 0⟩ ⟨300, 1, 0⟩ = false ∧
+    rankBefore ⟨200, 0, 0⟩ ⟨200, 0, 1⟩ = true := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide
+
+end StateRootParityFormal

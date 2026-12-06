@@ -1,0 +1,60 @@
+# Each measurement's `baseline`, the size, count, or check `uphill --update` accepted, and its
+# `target`. Edit a target here, and each run reports what changed since the baseline.
+
+safety:
+  ts-no-any:
+    "*": { baseline: pass }
+  ts-no-suppressions:
+    "*": { baseline: pass }
+  safety-audit-drift:
+    "*": { baseline: pass }
+  unchecked-assertions:
+    "*": { target: 0 }
+    src/aggregate.ts: { baseline: 3 }
+    src/schema.ts: { baseline: 21 }
+    src/stats.ts: { baseline: 14 }
+  ts-no-empty-catch:
+    "*": { baseline: pass }
+
+verification:
+  lean-no-sorry:
+    "*": { baseline: pass }
+  lean-theorems: { baseline: 110, target: 120 }
+  smt-proofs: { baseline: 32, target: 48 }
+  smt-pin-drift:
+    "*": { baseline: pass }
+  smt-source-pins: { baseline: 18, target: 24 }
+  exported-functions-tested:
+    "*": { baseline: pass }
+  test-cases: { baseline: 53, target: 80 }
+
+documentation:
+  spec-coverage:
+    "*": { baseline: pass }
+  broken-links:
+    "*": { baseline: pass }
+  quality-claims:
+    "*": { baseline: pass }
+
+footprint:
+  file-lines:
+    "*": { target: 600 }
+    scripts/build-site-data.ts: { baseline: 74 }
+    scripts/check-client-versions.ts: { baseline: 184 }
+    scripts/fuzz-adversarial.ts: { baseline: 738 }
+    scripts/fuzz-lean-differential.ts: { baseline: 420 }
+    scripts/fuzz.ts: { baseline: 371 }
+    scripts/import-cross-client.ts: { baseline: 234 }
+    scripts/verify-docs.ts: { baseline: 138 }
+    scripts/verify-state-root-parity.ts: { baseline: 118 }
+    src/aggregate.ts: { baseline: 250 }
+    src/index.ts: { baseline: 4 }
+    src/schema.ts: { baseline: 896 }
+    src/stats.ts: { baseline: 362 }
+  function-length:
+    "*": { target: 120 }
+    src/aggregate.ts: { baseline: 116 }
+    src/index.ts: { baseline: 0 }
+    src/schema.ts: { baseline: 343 }
+    src/stats.ts: { baseline: 93 }
+  runtime-dependencies: { baseline: 0, target: 0 }

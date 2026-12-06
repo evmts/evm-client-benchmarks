@@ -10,3 +10,7 @@ Spec-driven, zero-framework static visualization site (`site/public/`) modeled o
 ```bash
 bunx serve site/public
 ```
+
+## Safety Invariants
+- **Escaped rendering:** `site/public/app.js` passes every value read from `cross-client-data.json` through `esc()` before assigning `innerHTML`. The dataset carries strings reported by third-party client binaries (`web3_clientVersion`, workload and RPC method names), so none may be parsed as markup ([`tests/site-xss.test.ts`](../tests/site-xss.test.ts)).
+- **Honest verification count:** `scripts/import-cross-client.ts` sets `consensus.clientsVerified` to the number of runs whose own consensus evidence matches the reference head state root, and `consensus.clientsTotal` to the number of imported runs. The dashboard shows BIT-IDENTICAL only when the two are equal ([`tests/import-cross-client.test.ts`](../tests/import-cross-client.test.ts)).

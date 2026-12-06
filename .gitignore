@@ -11,3 +11,6 @@ site/public/site-data.json
 .smithers/tmp/
 .smithers/*.db
 .smithers/*.db-*
+__pycache__/
+*.pyc
+.uphill/

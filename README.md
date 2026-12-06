@@ -2,7 +2,7 @@
 
 Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine`, `reth-evm2`, `nethermind`, `besu`, `erigon`, `ethrex`, `zevm`) built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) and orchestrated with [Smithers](https://smithers.sh) durable workflows.
 
-> **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, fuzz, formal, and documentation gates run deterministically via `bun run verify` and `bun run verify:formal`.
+> **Review Gate Status:** Ready for human review. Do **not** launch live bare-metal client sync or Engine API replay benchmarks until reviewed and approved. All offline schema, parity, statistical, prompt, version-matrix, fuzz, safety-audit, SMT, formal, and documentation gates run deterministically via `bun run verify:all`.
 
 ## Ecosystem Bridge: Tevm (`evmts/*`) + Smithers
 
@@ -52,13 +52,22 @@ evm-client-benchmarks/
 ├── clients/
 │   ├── spec.md                            # Registry parity invariants
 │   └── versions.json                      # Machine-readable pinned client & harness versions
+├── SAFETY.md                              # CI-enforced trust-boundary audit (registry + findings)
 ├── formal/
-│   ├── spec.md                            # Lean 4 0-diff state-root parity theorem catalog
-│   ├── lean-toolchain                     # Pinned Lean 4 toolchain (v4.32.0)
+│   ├── spec.md                            # Lean 4 theorem catalog
+│   ├── lean-toolchain                     # Pinned Lean 4 toolchain (v4.35.0)
 │   ├── lakefile.toml                      # Zero-dependency Lake build (-DwarningAsError=true)
-│   └── StateRootParityFormal.lean         # Machine-checked proofs (equivalence relation, O(N) consensus, single-byte tamper rejection)
+│   ├── StateRootParityFormal.lean         # Root module
+│   ├── StateRootParityFormal/             # Bytes32, Parity, Tamper, ConsensusMap, Quantile, Aggregate, Manifest, NonVacuity
+│   ├── Main.lean                          # parity_oracle: executable of the verified definitions
+│   └── Audit.lean                         # Kernel audit (0 sorry, 0 custom axioms)
+├── verify/smt/
+│   ├── spec.md                            # SMT suite specification
+│   ├── run_smt_suite.py                   # Theorems, pin check, manifest audit, Z3 runner, self-test
+│   ├── model_pins.json                    # Source hashes of every modelled declaration
+│   └── proofs/                            # Generated .smt2 proofs, vacuity checks, counterexamples
 ├── bench/
-│   └── run.ts                             # Offline parity-verifier & aggregator microbenchmarks (never launches live clients)
+│   └── run.ts                             # Offline warm/cold interleaved benchmarks with a 0-tolerance parity gate
 ├── harnesses/
 │   └── spec.md                            # Engine API replay driver & EIP-7870 hardware isolation spec
 ├── prompts/
@@ -83,22 +92,33 @@ evm-client-benchmarks/
 │   ├── check-client-versions.ts           # CLI: offline registry parity & --live GitHub release drift checker
 │   ├── verify-docs.ts                     # CLI: links, folder spec.md, controversy ledger, prompt placeholders
 │   ├── build-site-data.ts                 # CLI: deterministic site-data.json builder / dry-run check
-│   └── fuzz.ts                            # CLI: 1,200-trial offline multi-client trace & single-byte tamper fuzzer
+│   ├── import-cross-client.ts             # CLI: engine_gas_bench result -> dashboard dataset (consensus cross-check)
+│   ├── fuzz.ts                            # CLI: 1,200-trial offline multi-client trace & single-byte tamper fuzzer
+│   ├── fuzz-adversarial.ts                # CLI: structure-aware havoc, attack, aggregation & statistics fuzzer
+│   ├── fuzz-lean-differential.ts          # CLI: Lean parity_oracle vs TypeScript differential fuzzer
+│   ├── check-safety-audit.py              # CLI: SAFETY.md zero-drift linter
+│   └── check-quality-claims.py            # CLI: Lean hygiene + README quality-count drift check
+├── .agents/uphill/                        # Uphill metrics (uphill.yaml, rules.md, baseline, metric scripts)
 └── tests/
     ├── schema-parity.test.ts              # Valid + adversarial tests covering every documented fairness dispute
     ├── stats-invariants.test.ts           # Property-based quantile, MGas/s, 1-nibble tamper & aggregation proofs
+    ├── regressions.test.ts                # One failing-before test per audit finding in the gates and statistics
+    ├── site-xss.test.ts                   # Dashboard HTML-escaping tests against a poisoned dataset
+    ├── import-cross-client.test.ts        # Importer consensus accounting tests
     ├── flows-and-prompts.test.ts          # Flow exports, prompt interpolation & versions.json sync tests
     └── cli.test.ts                        # End-to-end subprocess tests for all CLI scripts
 ```
 
 ## Offline Verification & CLI Reference
 
-Requires [Bun](https://bun.sh/) `>= 1.3` (and Lean 4 `v4.32.0` via `elan` for formal proofs).
+Requires [Bun](https://bun.sh/) `>= 1.3` and Python 3. The SMT proofs also need `z3`; the Lean proofs and the differential oracle need Lean 4 `v4.35.0` via `elan`.
 
 ```bash
 bun install
-bun run verify
-bun run verify:formal
+bun run verify          # typecheck, tests, fuzzers, bench parity gate, docs, versions, safety audit, SMT pin check
+bun run verify:smt      # Z3 proofs
+bun run verify:formal   # Lean 4 build + kernel audit
+bun run test:fuzz:lean  # Lean oracle vs TypeScript
 ```
 
 Individual commands and exact CLI flags (every script supports `--help`):
@@ -107,21 +127,88 @@ Individual commands and exact CLI flags (every script supports `--help`):
 |---|---|---|---|
 | `bun run typecheck` | `tsc --noEmit` | — | Strict TypeScript checks across `src/`, `scripts/`, `smithers/`, and `tests/`. |
 | `bun test` | `bun test` | — | Unit, adversarial parity, property-based invariant, flow/prompt, and CLI integration suites. |
-| `bun run test:fuzz` | `scripts/fuzz.ts` | `--trials <n>`, `--seed <u32>`, `-h, --help` | 1,200-trial randomized multi-client block trace & single-byte `stateRoot`/`receiptsRoot` tamper fuzzer (offline). |
-| `bun run bench` | `bench/run.ts` | `--smoke`, `--iterations <n>`, `--json`, `-h, --help` | Offline parity-verifier & aggregator microbenchmarks (respects pre-benchmark review gate; never invokes live clients). |
-| `bun run verify:formal` | `cd formal && lake build --wfail` | — | Compiles Lean 4 formal proofs (`StateRootParityFormal.lean`, 0 `sorry`, 0 custom axioms). |
+| `bun run test:fuzz` | `scripts/fuzz.ts`, `scripts/fuzz-adversarial.ts` | `--trials <n>`, `--seed <u32>`, `-h, --help` | 1,200-trial multi-client tamper fuzzer, then the havoc / attack / aggregation / statistics fuzzer (offline). |
+| `bun run test:fuzz:lean` | `scripts/fuzz-lean-differential.ts` | `--trials <n>`, `--seed <u32>`, `--oracle <path>`, `-h, --help` | Runs suites, quantiles, and multi-config queries through the Lean `parity_oracle` and requires identical TypeScript verdicts. |
+| `bun run bench` | `bench/run.ts` | `--smoke`, `--iterations <n>`, `--cold-rounds <n>`, `--json`, `-h, --help` | Warm (in-process) and cold (fresh-process) interleaved benchmarks; every timed result must match the reference fingerprint. |
+| `bun run verify:formal` | `cd formal && lake build --wfail && lake env lean Audit.lean` | — | Builds every Lean module and `parity_oracle`, then audits the kernel environment for `sorry` and non-standard axioms. |
+| `bun run verify:smt` | `verify/smt/run_smt_suite.py` | `--check`, `--self-test`, `--emit`, `--update-pins`, `--list`, `--only <re>` | Source pins, proof-file drift, manifest audit, and every SMT-LIB2 proof with Z3. |
+| `bun run verify:safety` | `scripts/check-safety-audit.py` | `--stats`, `--dump-json`, `--skeleton`, `--self-test` | `SAFETY.md` registry matches the scanned sources exactly. |
+| `bun run verify:claims` | `scripts/check-quality-claims.py` | `--stats`, `--json` | Lean hygiene and every static count in the quality table below. |
 | `bun run verify:docs` | `scripts/verify-docs.ts` | `-h, --help` | All local Markdown links, folder `spec.md` coverage, controversy/countermeasure pairing, prompt placeholders, and zero stale URLs. |
 | `bun run check:versions -- --offline` | `scripts/check-client-versions.ts` | `--offline`, `--live`, `--json`, `-h, --help` | 100% parity between `clients/versions.json`, `CLIENT_TARGETS`, and `README.md` (use `--live` to check GitHub Releases for newer client versions). |
 | `bun run verify:state-root-parity -- --allow-empty` | `scripts/verify-state-root-parity.ts` | `--results-dir <dir>`, `--allow-empty`, `--strict`, `-h, --help` | 0-diff canonical `stateRoot`, `receiptsRoot`, `VALID` status, cross-client consensus, cold+warm I/O, and hardware/pruning fairness. |
 | `bun run build` | `scripts/build-site-data.ts` | `--results-dir <dir>`, `--out <path>`, `-h, --help` | Validates Smithers flow definitions and builds deterministic `site/public/site-data.json` when results exist. |
 
-## Formal Verification (`formal/`)
+## Verification, Testing, Safety Audit & Benchmarks
 
-[`formal/StateRootParityFormal.lean`](./formal/StateRootParityFormal.lean) builds under Lean 4 `v4.32.0` with zero external dependencies, `-DwarningAsError=true`, **0 `sorry`**, and **0 custom axioms** (audited in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)):
+Every count in this table is measured from the repository by [`scripts/check-quality-claims.py`](./scripts/check-quality-claims.py); CI fails if a row goes stale.
 
-- **Bit-exact 32-byte digest & tamper sensitivity** (`Bytes32.beq_iff_eq`, `Bytes32.tamperByte_ne`): XORing any byte index `k : Fin 32` with any non-zero mask strictly alters the digest.
-- **Equivalence relation & O(N) consensus soundness** (`windowParityEquiv_refl`, `windowParityEquiv_symm`, `windowParityEquiv_trans`, `suite_all_pairs_iff_baseline`, `suite_parity_order_invariant`): O(N²) all-pairs parity across clients holds iff every client matches the canonical `geth` baseline, regardless of client order.
-- **Soundness, completeness, and tamper rejection** (`checkSuiteParity_iff`, `single_mismatch_rejected`, `non_valid_engine_status_rejected`, `single_byte_stateRoot_tamper_rejected`): Any mismatch in `stateRoot`, `receiptsRoot`, `gasUsed`, `blockNumber`, any non-`VALID` Engine API status, or any single-byte `stateRoot` tamper forces `checkSuiteParity = false`.
+<!-- QUALITY_CLAIMS_START -->
+| Artifact | Count | Where |
+|---|---:|---|
+| Lean modules | 8 | [`formal/StateRootParityFormal/`](./formal/spec.md) |
+| Lean theorems | 110 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
+| SMT-LIB2 theorems | 32 | [`verify/smt/proofs/`](./verify/smt/spec.md) |
+| SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
+| SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |
+| SMT source pins | 18 | [`verify/smt/model_pins.json`](./verify/smt/model_pins.json) |
+| Safety audit entries | 27 | [`SAFETY.md`](./SAFETY.md) |
+| Audit findings fixed | 11 | [`SAFETY.md` §3](./SAFETY.md) |
+| Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
+| Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
+| Lean differential vectors | 6,000 | [`scripts/fuzz-lean-differential.ts`](./scripts/fuzz-lean-differential.ts) default (3 kinds x 2,000) |
+| Test files | 7 | [`tests/`](./tests/) |
+<!-- QUALITY_CLAIMS_END -->
+
+### Measured results
+
+Measured on 2026-12-06 in a 4-vCPU Cloudflare container (Bun 1.4.4, Lean 4.35.0, Z3 4.8.12, Python 3.11) with the commands shown. Counts are deterministic for the default seeds; benchmark timings are one sample run and vary by machine.
+
+| Gate | Command | Result |
+|---|---|---|
+| Unit, regression, CLI, and dashboard tests | `bun test` | 66 pass, 0 fail, 3,840 `expect()` calls, 7 files |
+| Lean 4 proofs | `bun run verify:formal` | 23 build jobs, 0 warnings; kernel audit: 0 `sorry`, 0 custom axioms, only `propext`, `Classical.choice`, `Quot.sound` |
+| SMT proofs | `bun run verify:smt` | 63 of 63 queries answered as expected (32 `unsat` theorems, 29 `sat` vacuity checks, 2 `sat` counterexamples); 18 pins, 0 drift |
+| SMT fail-closed check | `run_smt_suite.py --self-test` plus 5 manual mutations | mutated pin, edited pinned source, deleted pin file, edited proof file, and weakened manifest each exit 1 |
+| Safety audit | `bun run verify:safety` | 27 scopes, 136 trust-boundary operations, 0 drift; one added cast exits 1 |
+| Tamper fuzz | `bun scripts/fuzz.ts` | 1,200 trials, 4,000 assertions |
+| Adversarial fuzz | `bun scripts/fuzz-adversarial.ts` | 12,000 trials, 197,561 assertions |
+| Lean differential fuzz | `bun run test:fuzz:lean` | 6,000 vectors, 0 divergences (the pre-audit `src/schema.ts` diverged on 615 of 2,000 suites) |
+| Deep fuzz, seeds `7` and `20261206` | `--trials 20000` on each fuzzer | tamper: 20,000 trials, 66,668 assertions; adversarial: 80,000 trials per seed, 1,320,451 and 1,317,876 assertions; differential: 60,000 vectors per seed, 0 divergences |
+| Benchmark parity gate | `bun bench/run.ts` | 7 reference results verified, 525 result fingerprints (warm + cold), 0 mismatches |
+| Uphill | `bunx uphill --require-baseline` | safety 95, verification 95, documentation 100, footprint 73; no change from baseline |
+
+Offline benchmark medians from the same run (warm: 60 interleaved in-process iterations after 10 warmup rounds; cold: first call in 5 fresh processes):
+
+| Benchmark | Warm median | Warm p95 | Warm p99 | Warm IQR | Cold median |
+|---|---:|---:|---:|---:|---:|
+| `validateSuiteParity` accept (9 clients, 19 configs, 100 blocks) | 799.62 us | 1,081.65 us | 1,451.71 us | 221.96 us | 4,000.55 us |
+| `validateSuiteParity` reject (1 flipped `stateRoot` nibble) | 752.94 us | 1,095.69 us | 1,341.61 us | 243.28 us | 3,869.99 us |
+| `aggregateResults` (9 clients, 19 rows) | 800.79 us | 1,124.68 us | 1,737.93 us | 209.52 us | 4,735.77 us |
+| `summarizeBlockTrace` (1,000 blocks) | 237.39 us | 279.78 us | 331.18 us | 38.27 us | 1,076.88 us |
+| `detectLatencyOutliers` (1,000 samples) | 217.04 us | 246.17 us | 265.25 us | 41.30 us | 1,027.45 us |
+| `compareLatencyRuns` (500 vs 500) | 1,121.62 us | 1,450.17 us | 1,632.05 us | 234.62 us | 3,545.17 us |
+| `percentile` p99 (10,000 samples) | 2,157.80 us | 2,646.71 us | 2,801.97 us | 330.54 us | 2,866.05 us |
+
+These are benchmarks of the offline verification pipeline only. No execution client was started and no Engine API replay was run; the review gate above still applies.
+
+### Formal verification ([`formal/`](./formal/spec.md))
+
+The Lean library builds under Lean 4 `v4.35.0` with zero external dependencies and `-DwarningAsError=true`:
+
+- **Parity specification** (`Bytes32`, `Parity`): bit-exact digests, the 0-diff equivalence relation, O(N) baseline consensus, and a sound and complete executable verifier (`checkSuiteParity_iff`).
+- **Tamper rejection** (`Tamper`): any single-byte `stateRoot` or `receiptsRoot` flip, gas delta, block renumbering, non-`VALID` status, truncated window, or empty window forces rejection.
+- **Implementation equals specification** (`ConsensusMap`): `tsSuiteCheck_eq_checkSuiteParity` proves that the gate implemented in `src/schema.ts` (local validity, identical block windows, first-writer-wins consensus map) returns the verdict of the all-pairs specification for every suite. `cmCheck_blind_to_subwindow` proves the window gate is necessary.
+- **Statistics and ranking** (`Quantile`, `Aggregate`): exact quantiles are monotone and satisfy `min <= p50 <= p95 <= p99 <= max`; the ranking comparator is a strict total order.
+- **Manifest** (`Manifest`): every registered client requires at least 2 configurations and `reth-guillotine` at least 3.
+
+### SMT proofs ([`verify/smt/`](./verify/smt/spec.md))
+
+Z3 proves the real-arithmetic, bit-vector, and IEEE-754 properties of the statistics, the quantile gate, tamper detection, gas comparison, aggregation, and the manifest. `model_pins.json` hashes the exact source of every modelled declaration: editing `percentileFromSorted`, `validateSuiteParity`, `CLIENT_TARGETS`, or any other pinned source fails CI until the model is reviewed and re-pinned.
+
+### Safety audit ([`SAFETY.md`](./SAFETY.md))
+
+Every production scope that reads a file, parses JSON, casts or asserts past the type checker, exits, spawns a process, or writes HTML has a registry row with its exact operation signature, its evidence, and a written safety argument. [`scripts/check-safety-audit.py`](./scripts/check-safety-audit.py) fails on one added cast, one stale row, one missing artifact, or one wrong summary number.
 
 ## Methodology & Related Repositories
 

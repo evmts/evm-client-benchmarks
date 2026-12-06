@@ -1,0 +1,20 @@
+{
+  "clients/versions.json::<registry>": "61cab91a4c338b25",
+  "formal/StateRootParityFormal/Manifest.lean::ClientId.minConfigs": "94c02a6c50803fb1",
+  "formal/StateRootParityFormal/Manifest.lean::ClientId.slug": "e96aa68e253709e8",
+  "scripts/fuzz.ts::tamperSingleByte": "709d543ff044793d",
+  "smithers/client-benchmarks.flow.tsx::CLIENT_TARGETS": "cf0162731947c208",
+  "smithers/client-benchmarks.flow.tsx::renderClientChampionPrompt": "ff24895de3d78423",
+  "src/aggregate.ts::aggregateResults": "98fdc6a806d877a1",
+  "src/aggregate.ts::compareCodeUnits": "eb825f53b4533880",
+  "src/aggregate.ts::computeChangelogDeltas": "30ebe4947b4313ad",
+  "src/schema.ts::BYTES32_HEX_RE": "9cbb483fc8176931",
+  "src/schema.ts::isSafeNonNegativeInteger": "9412fee9b71a0791",
+  "src/schema.ts::validateClientResult": "872fc2f05a2645ee",
+  "src/schema.ts::validateEngineRegime": "82c3cc74f8b52ea8",
+  "src/schema.ts::validateSuiteParity": "d5e5e929d83bebcc",
+  "src/stats.ts::compareLatencyRuns": "9346f9c37c5f025e",
+  "src/stats.ts::computeSustainedMgasPerSec": "f8ee7cad168e1597",
+  "src/stats.ts::detectLatencyOutliers": "41f385da4e246064",
+  "src/stats.ts::percentileFromSorted": "f325760b62c48f11"
+}

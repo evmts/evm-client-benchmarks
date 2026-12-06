@@ -75,6 +75,19 @@ function assertFiniteArray(values: readonly number[], name = "values"): void {
   }
 }
 
+/**
+ * Latencies are wall-clock durations: zero or negative values make the median
+ * ratio `baseline / candidate` NaN or infinite, so they are rejected up front.
+ */
+function assertPositiveLatencies(values: readonly number[], name: string): void {
+  assertFiniteArray(values, name);
+  for (let i = 0; i < values.length; i++) {
+    if (values[i]! <= 0) {
+      throw new RangeError(`${name}[${i}] must be a strictly positive latency, got ${values[i]}`);
+    }
+  }
+}
+
 export function percentileFromSorted(sorted: readonly number[], q: number): number {
   if (sorted.length === 0) {
     throw new RangeError("sorted array must not be empty");
@@ -88,7 +101,16 @@ export function percentileFromSorted(sorted: readonly number[], q: number): numb
   const hi = Math.ceil(pos);
   const loVal = sorted[lo]!;
   const hiVal = sorted[hi]!;
-  return lo === hi ? loVal : loVal + (pos - lo) * (hiVal - loVal);
+  if (lo === hi) return loVal;
+  const frac = pos - lo;
+  const interpolated = loVal + frac * (hiVal - loVal);
+  if (Number.isFinite(interpolated)) {
+    // Clamp to the bracketing order statistics so min <= quantile <= max holds exactly.
+    return Math.min(hiVal, Math.max(loVal, interpolated));
+  }
+  // `hiVal - loVal` overflowed to Infinity (opposite-signed values near MAX_VALUE);
+  // the convex form never overflows for finite operands.
+  return loVal * (1 - frac) + hiVal * frac;
 }
 
 export function percentile(values: readonly number[], q: number): number {
@@ -249,10 +271,16 @@ export function compareLatencyRuns(
   candidateMs: readonly number[],
   options: { alpha?: number; minPracticalPercent?: number } = {},
 ): RegressionCheck {
-  assertFiniteArray(baselineMs, "baselineMs");
-  assertFiniteArray(candidateMs, "candidateMs");
+  assertPositiveLatencies(baselineMs, "baselineMs");
+  assertPositiveLatencies(candidateMs, "candidateMs");
   const alpha = options.alpha ?? 0.05;
   const minPracticalPercent = options.minPracticalPercent ?? 2.0;
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
+    throw new RangeError(`alpha must be in (0, 1), got ${alpha}`);
+  }
+  if (!Number.isFinite(minPracticalPercent) || minPracticalPercent < 0) {
+    throw new RangeError(`minPracticalPercent must be >= 0, got ${minPracticalPercent}`);
+  }
 
   const n1 = baselineMs.length;
   const n2 = candidateMs.length;
@@ -312,7 +340,10 @@ export function compareLatencyRuns(
 
   let verdict: RegressionCheck["verdict"] = "no_significant_change";
   if (pValueTwoSided < alpha && Math.abs(percentChange) >= minPracticalPercent) {
-    verdict = speedupRatio > 1 ? "faster" : "slower";
+    // Equal medians (speedupRatio === 1) are never a regression, even when
+    // minPracticalPercent is 0 and the rank test alone is significant.
+    if (speedupRatio > 1) verdict = "faster";
+    else if (speedupRatio < 1) verdict = "slower";
   }
 
   return {

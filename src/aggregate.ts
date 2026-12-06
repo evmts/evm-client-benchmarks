@@ -67,6 +67,19 @@ export interface SiteDataDocument {
   readonly changelog: readonly ChangelogDelta[];
 }
 
+/**
+ * Locale-independent total order on strings (UTF-16 code units). `localeCompare`
+ * depends on the host ICU locale, which would make "deterministic" output vary
+ * between machines.
+ */
+export function compareCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isPositiveFinite(v: unknown): v is number {
+  return typeof v === "number" && Number.isFinite(v) && v > 0;
+}
+
 export function computeChangelogDeltas(
   previous: readonly AggregatedConfigRow[],
   current: readonly AggregatedConfigRow[],
@@ -79,18 +92,43 @@ export function computeChangelogDeltas(
   for (const row of current) {
     const prev = prevMap.get(`${row.clientId}:${row.configId}`);
     if (!prev) continue;
+    // Previous rows come from an older site-data.json and are not re-validated here:
+    // a zero, negative, or non-finite baseline would emit Infinity/NaN percentages,
+    // which JSON.stringify silently turns into `null`.
+    for (const [field, value] of [
+      ["previous warmMgasPerSec", prev.warmMgasPerSec],
+      ["previous coldMgasPerSec", prev.coldMgasPerSec],
+      ["current warmMgasPerSec", row.warmMgasPerSec],
+      ["current coldMgasPerSec", row.coldMgasPerSec],
+    ] as const) {
+      if (!isPositiveFinite(value)) {
+        throw new RangeError(
+          `changelog delta for ${row.clientId}:${row.configId} requires ${field} > 0 and finite, got ${String(value)}`,
+        );
+      }
+    }
+    const warmDeltaPct = ((row.warmMgasPerSec - prev.warmMgasPerSec) / prev.warmMgasPerSec) * 100;
+    const coldDeltaPct = ((row.coldMgasPerSec - prev.coldMgasPerSec) / prev.coldMgasPerSec) * 100;
+    // Positive finite operands can still overflow the ratio (200 / 1e-308).
+    if (!Number.isFinite(warmDeltaPct) || !Number.isFinite(coldDeltaPct)) {
+      throw new RangeError(
+        `changelog delta for ${row.clientId}:${row.configId} is not finite (warm ${warmDeltaPct}%, cold ${coldDeltaPct}%)`,
+      );
+    }
     deltas.push({
       clientId: row.clientId,
       configId: row.configId,
       warmMgasBefore: prev.warmMgasPerSec,
       warmMgasAfter: row.warmMgasPerSec,
-      warmDeltaPct: ((row.warmMgasPerSec - prev.warmMgasPerSec) / prev.warmMgasPerSec) * 100,
+      warmDeltaPct,
       coldMgasBefore: prev.coldMgasPerSec,
       coldMgasAfter: row.coldMgasPerSec,
-      coldDeltaPct: ((row.coldMgasPerSec - prev.coldMgasPerSec) / prev.coldMgasPerSec) * 100,
+      coldDeltaPct,
     });
   }
-  return deltas.sort((a, b) => `${a.clientId}:${a.configId}`.localeCompare(`${b.clientId}:${b.configId}`));
+  return deltas.sort(
+    (a, b) => compareCodeUnits(a.clientId, b.clientId) || compareCodeUnits(a.configId, b.configId),
+  );
 }
 
 export function aggregateResults(
@@ -107,15 +145,31 @@ export function aggregateResults(
   }
 
   // Canonical sort of inputs so aggregation is invariant to file order
-  const sortedFiles = [...files].sort((a, b) => a.clientId.localeCompare(b.clientId));
+  const sortedFiles = [...files].sort((a, b) => compareCodeUnits(a.clientId, b.clientId));
+
+  // One ranking compares one workload: mixing tracks or hardforks would rank
+  // configurations that never executed the same blocks against each other.
+  const first = sortedFiles[0]!;
+  for (const file of sortedFiles) {
+    if (file.track !== first.track || file.hardfork !== first.hardfork) {
+      throw new Error(
+        `Refusing to aggregate mixed benchmark suite: ${file.clientId} ran track "${file.track}" / hardfork "${file.hardfork}" but ${first.clientId} ran track "${first.track}" / hardfork "${first.hardfork}"`,
+      );
+    }
+  }
+
   const gethFile = sortedFiles.find((f) => f.clientId === "geth")!;
-  const gethDefault = gethFile.configs.find((c) => c.role === "default")!;
+  // Lowest config id among geth's default configs, so the reference baseline does
+  // not depend on the order of `configs` inside results/geth.json.
+  const gethDefault = [...gethFile.configs]
+    .sort((a, b) => compareCodeUnits(a.id, b.id))
+    .find((c) => c.role === "default")!;
   const gethWarmMgas = gethDefault.warmSteadyState.mgasPerSec;
   const gethColdMgas = gethDefault.coldIo.mgasPerSec;
 
   const rows: AggregatedConfigRow[] = [];
   for (const file of sortedFiles) {
-    const sortedConfigs = [...file.configs].sort((a, b) => a.id.localeCompare(b.id));
+    const sortedConfigs = [...file.configs].sort((a, b) => compareCodeUnits(a.id, b.id));
     for (const cfg of sortedConfigs) {
       rows.push({
         clientId: file.clientId,
@@ -150,20 +204,35 @@ export function aggregateResults(
     }
   }
 
+  // Positive finite throughputs can still overflow or underflow the geth ratio
+  // (1e308 / 1e-308). Publishing Infinity or 0 as a speedup would be a false claim,
+  // and JSON.stringify writes Infinity as `null`.
+  for (const row of rows) {
+    for (const [field, value] of [
+      ["vsGethWarmSpeedup", row.vsGethWarmSpeedup],
+      ["vsGethColdSpeedup", row.vsGethColdSpeedup],
+    ] as const) {
+      if (!isPositiveFinite(value)) {
+        throw new RangeError(
+          `Refusing to aggregate: ${row.clientId}:${row.configId} ${field} is ${String(value)} (throughput outside the representable ratio range)`,
+        );
+      }
+    }
+  }
+
   const rankedWarm = [...rows].sort(
     (a, b) =>
       b.warmMgasPerSec - a.warmMgasPerSec ||
-      a.clientId.localeCompare(b.clientId) ||
-      a.configId.localeCompare(b.configId),
+      compareCodeUnits(a.clientId, b.clientId) ||
+      compareCodeUnits(a.configId, b.configId),
   );
   const rankedCold = [...rows].sort(
     (a, b) =>
       b.coldMgasPerSec - a.coldMgasPerSec ||
-      a.clientId.localeCompare(b.clientId) ||
-      a.configId.localeCompare(b.configId),
+      compareCodeUnits(a.clientId, b.clientId) ||
+      compareCodeUnits(a.configId, b.configId),
   );
 
-  const first = sortedFiles[0]!;
   return {
     schemaVersion: "1.0",
     generatedAt: options.generatedAt ?? first.recordedAt,
