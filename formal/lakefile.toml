@@ -1,0 +1,7 @@
+name = "state_root_parity_formal"
+version = "0.1.0"
+defaultTargets = ["StateRootParityFormal"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "StateRootParityFormal"

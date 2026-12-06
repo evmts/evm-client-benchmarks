@@ -27,7 +27,7 @@ const errors: string[] = [];
 function collectMarkdownFiles(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
-    if (entry === "node_modules" || entry === ".git" || entry === ".jj" || entry === ".smithers") {
+    if (entry === "node_modules" || entry === ".git" || entry === ".jj" || entry === ".smithers" || entry === ".lake") {
       continue;
     }
     const full = resolve(dir, entry);
@@ -42,7 +42,7 @@ function collectMarkdownFiles(dir: string): string[] {
 }
 
 // 1. Every documented repository directory must carry spec.md (Spec-Is-Source rule)
-const requiredSpecDirs = [".", "clients", "harnesses", "prompts", "research", "results", "smithers"];
+const requiredSpecDirs = [".", "clients", "formal", "harnesses", "prompts", "research", "results", "smithers"];
 for (const dir of requiredSpecDirs) {
   const specPath = resolve(ROOT, dir, "spec.md");
   if (!existsSync(specPath)) {

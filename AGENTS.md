@@ -11,12 +11,14 @@ Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine
 1. **0-Diff State-Root & Receipts-Root Gate:** Never weaken `src/schema.ts` or `scripts/verify-state-root-parity.ts`. Every block must return Engine API `VALID` with identical cross-client `stateRoot`, `receiptsRoot`, and `gasUsed`.
 2. **Multi-Configuration Fairness:** Every client requires `>= 2` configurations (`default` + `tuned`), and `reth-guillotine` requires `>= 3`. Always retain `geth` as the canonical reference baseline.
 3. **Version Registry Parity:** Keep `clients/versions.json`, `CLIENT_TARGETS` in `smithers/client-benchmarks.flow.tsx`, and the `README.md` Client Version Matrix in 100% sync (`bun run check:versions -- --offline`).
-4. **Spec-Is-Source:** Maintain `spec.md` in the root and in `clients/`, `harnesses/`, `prompts/`, `research/`, `results/`, and `smithers/`.
-5. **Canonical Upstream URLs:** Use `https://github.com/besu-eth/besu` (not legacy `hyperledger/besu`).
+4. **Spec-Is-Source:** Maintain `spec.md` in the root and in `clients/`, `formal/`, `harnesses/`, `prompts/`, `research/`, `results/`, and `smithers/`.
+5. **Zero-Sorry Formal Proofs:** Keep `formal/StateRootParityFormal.lean` building via `cd formal && lake build --wfail` with **0 `sorry`** and **0 custom `axiom`** declarations.
+6. **Canonical Upstream URLs:** Use `https://github.com/besu-eth/besu` (not legacy `hyperledger/besu`).
 
 ## Verification Before Pushing
 ```bash
 bun run verify
+bun run verify:formal
 ```
 
 ## VCS Workflow

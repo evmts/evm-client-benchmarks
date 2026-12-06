@@ -38,6 +38,13 @@ evm-client-benchmarks/
 ├── clients/
 │   ├── spec.md                            # Registry parity invariants
 │   └── versions.json                      # Machine-readable pinned client & harness versions
+├── formal/
+│   ├── spec.md                            # Lean 4 0-diff state-root parity theorem catalog
+│   ├── lean-toolchain                     # Pinned Lean 4 toolchain (v4.32.0)
+│   ├── lakefile.toml                      # Zero-dependency Lake build (-DwarningAsError=true)
+│   └── StateRootParityFormal.lean         # Machine-checked proofs (equivalence relation, O(N) consensus, single-byte tamper rejection)
+├── bench/
+│   └── run.ts                             # Offline parity-verifier & aggregator microbenchmarks (never launches live clients)
 ├── harnesses/
 │   └── spec.md                            # Engine API replay driver & EIP-7870 hardware isolation spec
 ├── prompts/
@@ -61,7 +68,8 @@ evm-client-benchmarks/
 │   ├── verify-state-root-parity.ts        # CLI: 0-diff parity & fairness gate
 │   ├── check-client-versions.ts           # CLI: offline registry parity & --live GitHub release drift checker
 │   ├── verify-docs.ts                     # CLI: links, folder spec.md, controversy ledger, prompt placeholders
-│   └── build-site-data.ts                 # CLI: deterministic site-data.json builder / dry-run check
+│   ├── build-site-data.ts                 # CLI: deterministic site-data.json builder / dry-run check
+│   └── fuzz.ts                            # CLI: 1,200-trial offline multi-client trace & single-byte tamper fuzzer
 └── tests/
     ├── schema-parity.test.ts              # Valid + adversarial tests covering every documented fairness dispute
     ├── stats-invariants.test.ts           # Property-based quantile, MGas/s, 1-nibble tamper & aggregation proofs
@@ -84,6 +92,9 @@ Individual commands and exact CLI flags (every script supports `--help`):
 |---|---|---|---|
 | `bun run typecheck` | `tsc --noEmit` | — | Strict TypeScript checks across `src/`, `scripts/`, `smithers/`, and `tests/`. |
 | `bun test` | `bun test` | — | Unit, adversarial parity, property-based invariant, flow/prompt, and CLI integration suites. |
+| `bun run test:fuzz` | `scripts/fuzz.ts` | `--trials <n>`, `--seed <u32>`, `-h, --help` | 1,200-trial randomized multi-client block trace & single-byte `stateRoot`/`receiptsRoot` tamper fuzzer (offline). |
+| `bun run bench` | `bench/run.ts` | `--smoke`, `--iterations <n>`, `--json`, `-h, --help` | Offline parity-verifier & aggregator microbenchmarks (respects pre-benchmark review gate; never invokes live clients). |
+| `bun run verify:formal` | `cd formal && lake build --wfail` | — | Compiles Lean 4 formal proofs (`StateRootParityFormal.lean`, 0 `sorry`, 0 custom axioms). |
 | `bun run verify:docs` | `scripts/verify-docs.ts` | `-h, --help` | All local Markdown links, folder `spec.md` coverage, controversy/countermeasure pairing, prompt placeholders, and zero stale URLs. |
 | `bun run check:versions -- --offline` | `scripts/check-client-versions.ts` | `--offline`, `--live`, `--json`, `-h, --help` | 100% parity between `clients/versions.json`, `CLIENT_TARGETS`, and `README.md` (use `--live` to check GitHub Releases for newer client versions). |
 | `bun run verify:state-root-parity -- --allow-empty` | `scripts/verify-state-root-parity.ts` | `--results-dir <dir>`, `--allow-empty`, `--strict`, `-h, --help` | 0-diff canonical `stateRoot`, `receiptsRoot`, `VALID` status, cross-client consensus, cold+warm I/O, and hardware/pruning fairness. |

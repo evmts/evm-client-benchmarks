@@ -16,7 +16,42 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
+      - run: bun run test:fuzz
+      - run: bun run bench -- --smoke
       - run: bun run verify:docs
       - run: bun run check:versions -- --offline
       - run: bun run verify:state-root-parity -- --allow-empty
       - run: bun run build
+
+  formal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Lean 4 state-root parity proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          auto-config: "false"
+          build: "true"
+          build-args: "--wfail"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Audit 0 sorry and 0 custom axioms
+        working-directory: formal
+        run: |
+          lake env lean --stdin <<'LEAN'
+          import Lean
+          import StateRootParityFormal
+
+          open Lean Elab Command
+
+          run_cmd do
+            let env ← getEnv
+            for (name, info) in env.constants do
+              let some idx := env.getModuleIdxFor? name | continue
+              unless (`StateRootParityFormal).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+              if let .axiomInfo _ := info then
+                throwError "formal spec declares custom axiom {name}"
+              if info.type.hasSorry || (info.value? (allowOpaque := true)).any Expr.hasSorry then
+                throwError "formal spec declaration {name} uses sorry"
+          LEAN

@@ -26,6 +26,8 @@ describe("CLI scripts end-to-end integration", () => {
       "scripts/check-client-versions.ts",
       "scripts/verify-docs.ts",
       "scripts/build-site-data.ts",
+      "scripts/fuzz.ts",
+      "bench/run.ts",
     ]) {
       const res = runScript(script, ["--help"]);
       expect(res.exitCode, `${script} stderr: ${res.stderr}`).toBe(0);
