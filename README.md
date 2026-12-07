@@ -35,14 +35,16 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 **Interactive Visual Benchmark Dashboard:**
 - [`site/public/index.html`](./site/public/index.html) (`site/spec.md`): Guillotine-grade dark-editorial dashboard displaying **1,000-block sustained real-workload execution** (wall-clock time, 100-block throughput progression SVG curve, p99 latency, peak RSS, final disk, 0-diff checkpoints, plus live 436.5M-account Ethereum Mainnet verification via `scripts/import-chain-1000.ts`), live on-disk Engine API (`engine_newPayloadV3` & `NP+FCU`), per-stage nanosecond telemetry flame bars, flood-style concurrent JSON-RPC throughput, and 0-diff canonical `stateRoot` parity witnesses (powered by `scripts/import-cross-client.ts`).
 
-### Latest 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, 0-Diff `5/5` Checkpoints)
+### Latest 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, `--network host`, Kernel `VmHWM`, 0-Diff `5/5` Checkpoints)
 
-| Client | Wall Time (1,000 blks) | Avg ms/blk | p50 / p99 ms | Sustained MGas/s | Peak RSS | Final Disk |
+All containerized clients run on Linux `--network host` (`host-loopback`) alongside native ZEVM to eliminate rootless published-port proxy distortion; memory reports kernel `VmHWM` peak resident high-water mark from `/proc/<pid>/status`:
+
+| Client | Engine API Wall (Continuous) | Avg ms/blk | p50 / p99 ms | Sustained MGas/s | Peak `VmHWM` | Final Disk |
 |---|---:|---:|---:|---:|---:|---:|
-| **Nethermind v2.3.0** | **14.52 s** | 14.52 ms | 11.13 / 41.28 ms | 1,025.3 MGas/s | 3,036.1 MiB | 265.1 MiB |
-| **Reth v2.11.0** | **19.58 s** | 19.58 ms | 17.01 / 52.38 ms | 760.4 MGas/s | 1,570.5 MiB | 134.9 MiB |
-| **ZEVM `flat_lsm` v0.2.0** | **27.39 s** | 27.39 ms | 23.05 / 59.27 ms | 543.7 MGas/s | **723.9 MiB** | 447.6 MiB |
-| **Geth v1.17.12** | **27.85 s** | 27.85 ms | 24.84 / 100.24 ms | 534.7 MGas/s | 759.5 MiB | 899.9 MiB |
+| **Reth v2.11.0** | **13.84 s** (14.39 s) | 13.84 ms | 12.04 / 41.18 ms | 1,076.0 MGas/s | 1,275.7 MiB | 134.9 MiB |
+| **Nethermind v2.3.0 (HalfPath)** | **14.27 s** (14.85 s) | 14.27 ms | 12.54 / 38.53 ms | 1,043.3 MGas/s | 2,949.0 MiB | 261.8 MiB |
+| **Geth v1.17.12** | **21.53 s** (22.07 s) | 21.53 ms | 19.93 / 70.14 ms | 691.6 MGas/s | **755.7 MiB** | 899.9 MiB |
+| **ZEVM `flat_lsm` v0.2.0** | **29.25 s** (29.26 s) | 29.25 ms | 23.50 / 59.72 ms | 509.2 MGas/s | 810.1 MiB | 447.6 MiB |
 
 ## Repository Layout
 
@@ -161,7 +163,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
 | SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |
 | SMT source pins | 18 | [`verify/smt/model_pins.json`](./verify/smt/model_pins.json) |
-| Safety audit entries | 27 | [`SAFETY.md`](./SAFETY.md) |
+| Safety audit entries | 30 | [`SAFETY.md`](./SAFETY.md) |
 | Audit findings fixed | 11 | [`SAFETY.md` §3](./SAFETY.md) |
 | Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
 | Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
@@ -179,7 +181,7 @@ Measured on 2026-12-06 in a 4-vCPU Cloudflare container (Bun 1.4.4, Lean 4.35.0,
 | Lean 4 proofs | `bun run verify:formal` | 23 build jobs, 0 warnings; kernel audit: 0 `sorry`, 0 custom axioms, only `propext`, `Classical.choice`, `Quot.sound` |
 | SMT proofs | `bun run verify:smt` | 63 of 63 queries answered as expected (32 `unsat` theorems, 29 `sat` vacuity checks, 2 `sat` counterexamples); 18 pins, 0 drift |
 | SMT fail-closed check | `run_smt_suite.py --self-test` plus 5 manual mutations | mutated pin, edited pinned source, deleted pin file, edited proof file, and weakened manifest each exit 1 |
-| Safety audit | `bun run verify:safety` | 27 scopes, 136 trust-boundary operations, 0 drift; one added cast exits 1 |
+| Safety audit | `bun run verify:safety` | 30 scopes, 156 trust-boundary operations, 0 drift; one added cast exits 1 |
 | Tamper fuzz | `bun scripts/fuzz.ts` | 1,200 trials, 4,000 assertions |
 | Adversarial fuzz | `bun scripts/fuzz-adversarial.ts` | 12,000 trials, 197,561 assertions |
 | Lean differential fuzz | `bun run test:fuzz:lean` | 6,000 vectors, 0 divergences (the pre-audit `src/schema.ts` diverged on 615 of 2,000 suites) |

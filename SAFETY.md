@@ -9,14 +9,14 @@ This document is the CI-enforced safety audit for `evmts/evm-client-benchmarks`.
 <!-- SAFETY_AUDIT_SUMMARY_START -->
 | Metric | Audited and enforced count |
 | --- | ---: |
-| Production files scanned | **14** |
-| Files with trust-boundary operations | **10** |
-| Audited `(file, scope)` entries | **27** |
-| Tracked trust-boundary operations | **136** |
+| Production files scanned | **15** |
+| Files with trust-boundary operations | **11** |
+| Audited `(file, scope)` entries | **30** |
+| Tracked trust-boundary operations | **156** |
 | Entries backed by `[FV]` | **13** |
 | Entries backed by `[FUZZ]` | **15** |
-| Entries backed by `[TEST]` | **27** |
-| Entries with an `[ARG]` safety argument | **27** |
+| Entries backed by `[TEST]` | **30** |
+| Entries with an `[ARG]` safety argument | **30** |
 <!-- SAFETY_AUDIT_SUMMARY_END -->
 
 The linter recomputes every number in this table from the sources and rejects a mismatch.
@@ -109,15 +109,18 @@ One row per `(file, scope)` that contains at least one trust-boundary operation.
 | `scripts/build-site-data.ts` | `<module>` | `argv:3, cast:1, exit:4, fs-read:3, fs-write:2, json-parse:1` | [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/cli.test.ts` | The single cast labels parsed JSON as result files, and `aggregateResults` re-validates the whole suite and throws before any row is built, so the cast cannot admit an invalid file. The only writes are `mkdirSync` and `writeFileSync` on the requested `--out` path, after aggregation succeeded. Unknown options exit 2. |
 | `scripts/check-client-versions.ts` | `<module>` | `argv:1, cast:1, exit:6, fs-read:2, json-parse:1, spawn:1` | [FV] `formal/StateRootParityFormal/Manifest.lean` `verify/smt/proofs/manifest_min_config_floor.smt2` `verify/smt/proofs/manifest_guillotine_three_config_floor.smt2` [TEST] `tests/cli.test.ts` `tests/flows-and-prompts.test.ts` | `clients/versions.json` is a committed file, cast to the registry interface and then compared field by field with `CLIENT_TARGETS` and the README. The only subprocess is `gh api repos/<ownerRepo>/releases/latest`, reached only with `--live`, with an argument array (no shell) built from committed registry values. Drift exits 3, a parity error exits 1. |
 | `scripts/import-cross-client.ts` | `<module>` | `argv:3, cast:3, exit:2, fs-read:2, fs-write:2, json-parse:2, throw:2` | [TEST] `tests/import-cross-client.test.ts` `tests/site-xss.test.ts` | Input is a benchmark result containing strings from third-party client binaries; the casts only describe its expected shape. Two throws refuse the import: one when a run is marked unverified, one (in a loop over genesis hash, head hash, head state root, and valid payload count) when a run and the reference both report a field and the values differ, including falsy reports such as `validPayloads: 0`. A run with a missing or `null` consensus block, or one that omits a field the reference reports, is imported but not counted in `clientsVerified`. Output strings are escaped by the dashboard before rendering. |
+| `scripts/import-chain-1000.ts` | `<module>` | `argv:1, exit:1, fs-read:2, fs-write:2, json-parse:2, throw:5` | [TEST] `tests/site-xss.test.ts` | Reads the specified `chain_1000_bench.mjs` output JSON (and optional `--mainnet` proof JSON), enforces strict 0-diff canonical parity (`genesisHash`, `headHash`, `headStateRoot`, and `blocksExecuted`) across all primary clients by throwing on any mismatch, and writes only to the requested `--out` path. |
 | `scripts/verify-docs.ts` | `<module>` | `argv:2, exit:2, fs-read:6` | [TEST] `tests/cli.test.ts` | Read-only: checks that required `spec.md` files and relative Markdown link targets exist, and reads the controversy ledger and registry files. It writes nothing and exits 1 with the full error list on any failure. |
 | `scripts/verify-docs.ts` | `collectMarkdownFiles` | `fs-read:2` | [TEST] `tests/cli.test.ts` | Walks the repository from its own root with `readdirSync` and `statSync`, skipping `node_modules`, `.git`, `.jj`, `.smithers`, and `.lake`. It follows no user-supplied path and only collects file names ending in `.md`. |
 | `smithers/client-benchmarks.flow.tsx` | `renderClientChampionPrompt` | `fs-read:1, throw:2` | [FV] `formal/StateRootParityFormal/Manifest.lean` `verify/smt/proofs/manifest_min_config_floor.smt2` [TEST] `tests/flows-and-prompts.test.ts` `tests/cli.test.ts` | Reads the committed prompt template at a path fixed relative to the module. The first throw rejects any target with `minConfigs` below 2; Lean and SMT prove no registry entry triggers it. The second throw rejects a rendered prompt that still contains a `{{PLACEHOLDER}}`, so an agent is never dispatched with an unfilled instruction. |
 | `site/public/app.js` | `renderHero` | `dom-html:3` | [TEST] `tests/site-xss.test.ts` | Hardware strip, KPI cards, and client legend. Every dataset value (CPU model, storage mode, counts, `web3_clientVersion`, workload and RPC names inside card text) passes through `esc()`; colors and labels in attributes come from the constant `CLIENT_META` table. |
+| `site/public/app.js` | `renderChain1000` | `dom-html:4` | [TEST] `tests/site-xss.test.ts` | 1,000-block sustained execution leaderboard, 100-block throughput SVG curve, metadata pills, and per-category breakdown. Every dataset string passes through `esc()` and numeric coordinates use `toFixed` on finite numbers. |
+| `site/public/app.js` | `renderMainnetProof` | `dom-html:2` | [TEST] `tests/site-xss.test.ts` | Live Ethereum Mainnet execution proof card and per-block telemetry table. Every block hash, client string, and status label passes through `esc()` before interpolation. |
 | `site/public/app.js` | `renderWorkloads` | `dom-html:1` | [TEST] `tests/site-xss.test.ts` | Workload names and transaction counts are escaped. Bar widths are produced by `toFixed` on numbers, class names by constant ternaries, and colors by the constant `CLIENT_META` table, so no dataset string reaches an attribute. |
 | `site/public/app.js` | `renderStageBreakdown` | `coerce:1, dom-html:2` | [TEST] `tests/site-xss.test.ts` | `Number(s[def.key] or 0)` coerces stage timings, so a non-numeric value becomes `NaN` and is filtered out by the `ms > 0.01` test rather than rendered. Block names are escaped; the first `innerHTML` assignment is a constant string. |
 | `site/public/app.js` | `renderRpc` | `dom-html:1` | [TEST] `tests/site-xss.test.ts` | RPC method names are escaped. Throughput and latency are formatted with `Math.round`, `toFixed`, and `toLocaleString("en-US")` on numbers, and bar attributes use constants. |
 | `site/public/app.js` | `renderMatrixAndParity` | `dom-html:2` | [TEST] `tests/site-xss.test.ts` `tests/import-cross-client.test.ts` | Workload names, transaction counts, block numbers, state roots, the head hash, and the verified-client counts are escaped. The pill reads BIT-IDENTICAL only when `clientsVerified` equals `clientsTotal`. |
-| `site/public/app.js` | `init` | `network:1` | [TEST] `tests/site-xss.test.ts` | The only network request is a same-origin relative `fetch("./cross-client-data.json")`. A failed load or render is reported through `textContent`, which cannot inject markup. |
+| `site/public/app.js` | `init` | `network:2` | [TEST] `tests/site-xss.test.ts` | The only network requests are same-origin relative `fetch("./cross-client-data.json")` and `fetch("./chain-1000-data.json")`. A failed load or render is reported through `textContent`, which cannot inject markup. |
 <!-- SAFETY_AUDIT_REGISTRY_END -->
 
 ## 5. Keeping the audit current

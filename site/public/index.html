@@ -228,28 +228,28 @@
         </article>
         <article class="arch-card">
           <h3><span class="swatch" style="background:var(--nethermind)"></span>Nethermind (.NET)</h3>
-          <p>FlatDB / Paprika HalfPath storage + parallel prewarming + RyuJIT C# runtime.</p>
+          <p>HalfPath RocksDB flat state + parallel prewarming + RyuJIT C# runtime.</p>
           <ul>
-            <li>Strong steady-state throughput on <code>compute_keccak_alu</code> &amp; <code>bn254mul_2k</code>.</li>
-            <li>Background state prewarming overlaps disk reads with execution.</li>
-            <li>Higher HTTP JSON-RPC framing overhead and .NET GC warmup latency on short runs.</li>
+            <li>Strong sustained throughput after RyuJIT warmup (<code>14.27 s</code> / <code>1,043 MGas/s</code> over 1,000 blocks) and precompile loops.</li>
+            <li>Background state prewarming overlaps disk reads with execution at higher peak RAM (<code>2,949 MiB</code> <code>VmHWM</code>).</li>
+            <li>Longer warm-OS restart latency (<code>6.27 s</code>) compared to native Zig/Rust binaries.</li>
           </ul>
         </article>
         <article class="arch-card">
           <h3><span class="swatch" style="background:var(--reth)"></span>Reth (Rust)</h3>
-          <p>MDBX B-tree + static files + `revm` interpreter + async Tokio Engine pipeline.</p>
+          <p>MDBX B-tree + static files + <code>revm</code> interpreter + async Tokio Engine pipeline.</p>
           <ul>
-            <li>Very strong pure EVM compute (<code>compute_keccak_alu</code>) and cold storage writes.</li>
-            <li>Deferred trie/commit work shows up in <code>NP+FCU</code> vs pure <code>newPayload</code> gap.</li>
-            <li>Higher per-tx overhead on 500–1,000 tx blocks than ZEVM's pooled Zig pipeline.</li>
+            <li>Leads 12-workload Engine API geomean (<code>903.7 MGas/s</code>) and 1,000-block execution (<code>13.84 s</code> / <code>1,076 MGas/s</code>) via parallel tx prewarming + precompile caching + async MDBX persistence.</li>
+            <li>Compact final disk footprint (<code>134.9 MiB</code> on 1,000 blocks) and strong concurrent <code>eth_call</code> serving (<code>48.4k RPS</code>).</li>
+            <li>Longer graceful shutdown flush (<code>2.39 s</code>) to persist buffered in-memory engine state.</li>
           </ul>
         </article>
         <article class="arch-card">
           <h3><span class="swatch" style="background:var(--geth)"></span>go-ethereum / Geth (Go)</h3>
           <p>PathDB + Pebble LSM + canonical reference consensus client.</p>
           <ul>
-            <li>Canonical baseline for Engine API sealing and live fail-fast shadow-diff verification.</li>
-            <li>Go GC + synchronous trie commit limits peak MGas/s on heavy ERC-20 and transfer blocks.</li>
+            <li>Canonical baseline for Engine API sealing, lowest peak <code>VmHWM</code> on 1,000 blocks (<code>755.7 MiB</code>), and live fail-fast shadow-diff verification.</li>
+            <li>Strong native <code>bn254mul_2k</code> precompile throughput (<code>618.1 MGas/s</code>) with larger on-disk footprint (<code>899.9 MiB</code>) and higher 1,000-block <code>p99</code> tail latency (<code>70.14 ms</code>).</li>
           </ul>
         </article>
       </div>
@@ -268,12 +268,23 @@
           Built strictly on <code>evmts/benchmark-methodology</code> and <code>research/controversies.md</code>:
           every client executes on-disk with full synchronous state-root verification, 3-round medians with
           exact min/max spreads, disclosed host CPU/OS/load averages, and mandatory 0-diff canonical
-          <code>stateRoot</code> parity verified by Lean 4 / TypeScript parity gates.
+          <code>stateRoot</code> parity verified by Lean 4 / TypeScript parity gates. Containerized clients
+          (Nethermind, Reth, Geth) run with Linux <code>--network host</code> (<code>host-loopback</code>) alongside
+          native ZEVM to avoid rootless published-port proxy distortion; memory reports kernel <code>VmHWM</code>
+          from <code>/proc/&lt;pid&gt;/status</code>; restart timings are labeled <strong>Warm-OS Restart</strong>
+          (<code>pageCacheDropped: false</code>) because rootless containers do not drop kernel page cache.
         </p>
-        <pre class="code-block"><code># Reproduce the exact cross-client Engine API + RPC suite
+        <pre class="code-block"><code># Reproduce the exact 1,000-block mixed-workload suite (--network host, kernel VmHWM)
+node bench/cross-client/chain_1000_bench.mjs \
+  --blocks=1000 --accounts=10000 --holders=2000 \
+  --clients=zevm-flat,nethermind,reth,geth \
+  --out=bench/cross-client/results/chain-1000-results.json
+
+# Reproduce the exact 12-workload 20k-prestate + Warm-OS Restart Engine API + RPC suite
 node bench/cross-client/engine_gas_bench.mjs \
-  --clients=zevm-flat,zevm-flat-profile,nethermind,reth,geth \
-  --storage=disk --accounts=4000 --holders=4000 --cold-workloads --rounds=3 --rpc-secs=2
+  --clients=nethermind,reth,geth,zevm,zevm-flat,zevm-flat-profile \
+  --storage=disk --accounts=20000 --holders=20000 --cold-workloads=true \
+  --restart-after=prestate_erc20_500tx --rounds=3 --rpc-secs=2
 
 # Verify live 0-diff side-by-side Geth fail-fast shadow mode
 node tools/test_shadow_and_observability.mjs --zevm-bin ./zig-out/bin/zevm</code></pre>
