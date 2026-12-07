@@ -33,7 +33,16 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 - [EIP-7870 Hardware and Bandwidth Recommendations](https://eips.ethereum.org/EIPS/eip-7870) (Living informational spec)
 
 **Interactive Visual Benchmark Dashboard:**
-- [`site/public/index.html`](./site/public/index.html) (`site/spec.md`): Guillotine-grade dark-editorial dashboard displaying live on-disk Engine API (`engine_newPayloadV3` & `NP+FCU`), per-stage nanosecond telemetry flame bars, flood-style concurrent JSON-RPC throughput, and 0-diff canonical `stateRoot` parity witnesses (powered by `scripts/import-cross-client.ts`).
+- [`site/public/index.html`](./site/public/index.html) (`site/spec.md`): Guillotine-grade dark-editorial dashboard displaying **1,000-block sustained real-workload execution** (wall-clock time, 100-block throughput progression SVG curve, p99 latency, peak RSS, final disk, 0-diff checkpoints, plus live 436.5M-account Ethereum Mainnet verification via `scripts/import-chain-1000.ts`), live on-disk Engine API (`engine_newPayloadV3` & `NP+FCU`), per-stage nanosecond telemetry flame bars, flood-style concurrent JSON-RPC throughput, and 0-diff canonical `stateRoot` parity witnesses (powered by `scripts/import-cross-client.ts`).
+
+### Latest 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, 0-Diff `5/5` Checkpoints)
+
+| Client | Wall Time (1,000 blks) | Avg ms/blk | p50 / p99 ms | Sustained MGas/s | Peak RSS | Final Disk |
+|---|---:|---:|---:|---:|---:|---:|
+| **Nethermind v2.3.0** | **14.52 s** | 14.52 ms | 11.13 / 41.28 ms | 1,025.3 MGas/s | 3,036.1 MiB | 265.1 MiB |
+| **Reth v2.11.0** | **19.58 s** | 19.58 ms | 17.01 / 52.38 ms | 760.4 MGas/s | 1,570.5 MiB | 134.9 MiB |
+| **ZEVM `flat_lsm` v0.2.0** | **27.39 s** | 27.39 ms | 23.05 / 59.27 ms | 543.7 MGas/s | **723.9 MiB** | 447.6 MiB |
+| **Geth v1.17.12** | **27.85 s** | 27.85 ms | 24.84 / 100.24 ms | 534.7 MGas/s | 759.5 MiB | 899.9 MiB |
 
 ## Repository Layout
 

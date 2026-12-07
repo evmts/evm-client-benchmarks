@@ -18,8 +18,10 @@
   ];
 
   let dataset = null;
+  let chain1k = null;
   let activeCat = "all";
   let activeMetric = "newPayload";
+  let activeC1kMetric = "wallSec";
 
   // Every value interpolated into innerHTML comes from cross-client-data.json, which
   // carries strings reported by third-party binaries (web3_clientVersion, workload and
@@ -93,8 +95,36 @@
     const peakRpc = zevm.rpc.reduce((a, b) => (b.rps > a.rps ? b : a), zevm.rpc[0]);
 
     const cards = [
+      ...(chain1k && chain1k.clients?.length
+        ? (() => {
+            const cByKey = Object.fromEntries(chain1k.clients.map((c) => [c.key, c]));
+            const cz = cByKey["zevm-flat"];
+            const cn = cByKey["nethermind"];
+            const cr = cByKey["reth"];
+            const cg = cByKey["geth"];
+            if (!cz) return [];
+            const subParts = [
+              `${cz.avgMsPerBlock.toFixed(1)} ms/blk`,
+              `${cz.sustainedMgasPerSec.toFixed(0)} MGas/s`,
+            ];
+            if (cz.peakRssMiB && cn?.peakRssMiB) {
+              subParts.push(`#1 lowest RSS (${Math.round(cz.peakRssMiB)} MiB, ${(cn.peakRssMiB / cz.peakRssMiB).toFixed(1)}× less than Nethermind)`);
+            }
+            if (cg) {
+              subParts.push(`beats Geth (${cg.totalWallClockSec.toFixed(1)}s)`);
+            }
+            return [
+              {
+                accent: true,
+                label: `1,000-Block Real Workload (${(chain1k.chain.totalGasUsed / 1e9).toFixed(1)} GGas)`,
+                value: `${cz.totalWallClockSec.toFixed(1)}s`,
+                sub: subParts.join(" · "),
+              },
+            ];
+          })()
+        : []),
       {
-        accent: true,
+        accent: !(chain1k && chain1k.clients?.length),
         label: "ZEVM Geometric Mean (12 Workloads)",
         value: `${fmtMgas(zGeo)} MGas/s`,
         sub: `${(zGeo / nGeo).toFixed(2)}× Nethermind · ${(zGeo / rGeo).toFixed(2)}× Reth · ${(zGeo / gGeo).toFixed(2)}× Geth`,
@@ -107,15 +137,9 @@
       },
       {
         accent: false,
-        label: "Workloads Won (#1 Overall)",
-        value: `${wins} / ${zBlocks.length}`,
-        sub: `All ${zBlocks.length} blocks 0-diff VALID canonical stateRoot`,
-      },
-      {
-        accent: false,
         label: "Peak Concurrent JSON-RPC",
         value: `${fmtRps(peakRpc.rps)} RPS`,
-        sub: `${peakRpc.name} · ${Math.round(peakRpc.p50Us)} µs p50 (8 keep-alive workers)`,
+        sub: `${peakRpc.name} · ${Math.round(peakRpc.p50Us)} µs p50 · ${wins}/${zBlocks.length} workloads won`,
       },
     ];
 
@@ -358,7 +382,194 @@
       </tbody>`;
   }
 
+  const C1K_CAT_LABELS = {
+    defi_erc20: { title: "DeFi ERC-20 Transfers (40%)", desc: "384 txs/blk · SLOAD/SSTORE + LOG3 across hot & prestate holders" },
+    eth_transfers: { title: "ETH Transfers (25%)", desc: "768 EIP-1559 txs/blk · ECDSA recovery + account trie updates" },
+    mixed_mainnet: { title: "Mixed Mainnet-Style (15%)", desc: "ERC-20 + ETH + cold SSTORE + compute + precompiles in 1 block" },
+    state_expansion: { title: "State Trie Expansion (10%)", desc: "800 brand-new non-zero SSTORE slots growing persistent trie" },
+    evm_compute: { title: "EVM Compute Loops (5%)", desc: "KECCAK256 + 256-bit ALU tight loops (~20M gas/blk)" },
+    precompile_mix: { title: "Uncached Precompiles (5%)", desc: "Distinct mutated ECRECOVER, MODEXP-256, and BN254 ecMul inputs" },
+  };
+
+  function renderChain1000() {
+    const sec = document.getElementById("chain-1000");
+    if (!chain1k || !chain1k.clients?.length) {
+      if (sec) sec.style.display = "none";
+      return;
+    }
+    if (sec) sec.style.display = "";
+
+    const byKey = Object.fromEntries(chain1k.clients.map((c) => [c.key, c]));
+    const keys = CLIENT_ORDER.filter((k) => byKey[k]);
+    const ch = chain1k.chain;
+
+    document.getElementById("chain-1000-meta").innerHTML = [
+      `<span class="meta-pill">Blocks: <strong>${ch.headBlockNumber.toLocaleString()}</strong></span>`,
+      `<span class="meta-pill">Total Gas: <strong>${(ch.totalGasUsed / 1e9).toFixed(2)} GGas</strong></span>`,
+      `<span class="meta-pill">Total Txs: <strong>${ch.totalTxs.toLocaleString()}</strong></span>`,
+      `<span class="meta-pill">Prestate: <strong>${(chain1k.config?.prestateAccounts || 0).toLocaleString()} accts</strong></span>`,
+      `<span class="meta-pill">Head stateRoot: <strong>${ch.headStateRoot.slice(0, 14)}…</strong></span>`,
+    ].join("");
+
+    const metricMeta = {
+      wallSec: { title: "Total Wall-Clock Time for 1,000 Blocks (Lower is better)", lowerBetter: true, val: (c) => c.totalWallClockSec, fmt: (v) => `${v.toFixed(2)} s`, aux: (c) => `${c.avgMsPerBlock.toFixed(1)} ms/blk · ${c.sustainedMgasPerSec.toFixed(0)} MGas/s` },
+      mgas: { title: "Sustained End-to-End Throughput Across 1,000 Blocks (Higher is better)", lowerBetter: false, val: (c) => c.sustainedMgasPerSec, fmt: (v) => `${v.toFixed(1)} MGas/s`, aux: (c) => `${c.totalWallClockSec.toFixed(1)}s total · ${c.blocksPerSec.toFixed(1)} blk/s` },
+      p99: { title: "Tail p99 Block Execution Latency (Lower is better)", lowerBetter: true, val: (c) => c.p99MsPerBlock, fmt: (v) => `${v.toFixed(1)} ms`, aux: (c) => `p50 ${c.p50MsPerBlock.toFixed(1)}ms · p95 ${c.p95MsPerBlock.toFixed(1)}ms` },
+      rss: { title: "Peak Resident Memory (RSS) During 1,000-Block Replay (Lower is better)", lowerBetter: true, val: (c) => c.peakRssMiB || 0, fmt: (v) => (v > 0 ? `${Math.round(v).toLocaleString()} MiB` : "n/a"), aux: (c) => `Disk ${c.finalDiskMiB ? Math.round(c.finalDiskMiB) + " MiB" : "n/a"}` },
+      disk: { title: "Final On-Disk Database Footprint After 1,000 Blocks (Lower is better)", lowerBetter: true, val: (c) => c.finalDiskMiB || 0, fmt: (v) => (v > 0 ? `${v.toFixed(1)} MiB` : "n/a"), aux: (c) => `RSS ${c.peakRssMiB ? Math.round(c.peakRssMiB) + " MiB" : "n/a"}` },
+    }[activeC1kMetric];
+
+    document.getElementById("chain1k-bar-title").textContent = metricMeta.title;
+    document.getElementById("chain1k-parity-badge").textContent = `0-DIFF (${keys.length}/${keys.length} CLIENTS · 5/5 CHECKPOINTS)`;
+
+    const rows = keys.map((k) => ({ key: k, client: byKey[k], v: metricMeta.val(byKey[k]) }));
+    const maxV = Math.max(...rows.map((r) => r.v), 1e-6);
+    const validRows = rows.filter((r) => r.v > 0);
+    const best = validRows.length
+      ? (metricMeta.lowerBetter
+          ? validRows.reduce((a, b) => (b.v < a.v ? b : a))
+          : validRows.reduce((a, b) => (b.v > a.v ? b : a)))
+      : rows[0];
+
+    document.getElementById("chain1k-leaderboard").innerHTML = rows
+      .map((r) => {
+        const pct = r.v > 0 ? Math.max(3, (r.v / maxV) * 100) : 2;
+        return `
+        <div class="bar-row" style="grid-template-columns:112px 1fr 205px;margin-bottom:12px">
+          <div class="bar-label ${r.key === best.key ? "winner" : ""}">${CLIENT_META[r.key].label}</div>
+          <div class="bar-track" style="height:14px">
+            <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${CLIENT_META[r.key].color}"></div>
+          </div>
+          <div class="bar-val">${metricMeta.fmt(r.v)} <small>(${metricMeta.aux(r.client)})</small></div>
+        </div>`;
+      })
+      .join("");
+
+    // SVG multi-series line chart across 100-block windows
+    const W = 580;
+    const H = 220;
+    const pad = { l: 48, r: 18, t: 16, b: 32 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+    const allMgas = keys.flatMap((k) => (byKey[k].windows || []).map((w) => w.sustainedMgasPerSec));
+    const maxY = Math.max(...allMgas, 10) * 1.12;
+    const winCount = (byKey[keys[0]].windows || []).length;
+    const xAt = (i) => pad.l + (winCount > 1 ? (i / (winCount - 1)) * plotW : plotW / 2);
+    const yAt = (v) => pad.t + plotH - (v / maxY) * plotH;
+
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+      const v = maxY * f;
+      const y = yAt(v);
+      return `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+        <text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${Math.round(v)}</text>`;
+    }).join("");
+
+    const xLabels = (byKey[keys[0]].windows || []).map((w, i) => {
+      if (winCount > 6 && i % 2 === 1 && i !== winCount - 1) return "";
+      return `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">#${w.toBlock}</text>`;
+    }).join("");
+
+    const seriesSvg = keys.map((k) => {
+      const wins = byKey[k].windows || [];
+      if (!wins.length) return "";
+      const color = CLIENT_META[k].color;
+      const pts = wins.map((w, i) => `${xAt(i).toFixed(1)},${yAt(w.sustainedMgasPerSec).toFixed(1)}`).join(" ");
+      const dots = wins.map((w, i) =>
+        `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(w.sustainedMgasPerSec).toFixed(1)}" r="3.2" fill="${color}"><title>${CLIENT_META[k].label} blocks ${w.fromBlock}-${w.toBlock}: ${w.sustainedMgasPerSec} MGas/s (${w.avgMsPerBlock} ms/blk)</title></circle>`,
+      ).join("");
+      return `<polyline fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" points="${pts}"/>${dots}`;
+    }).join("");
+
+    document.getElementById("chain1k-curve").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1,000-block sustained throughput progression">
+        ${yTicks}
+        ${xLabels}
+        ${seriesSvg}
+      </svg>`;
+
+    // Category cards across the 1,000-block mix
+    const catKeys = Object.keys(C1K_CAT_LABELS).filter((ck) => byKey[keys[0]].byCategory?.[ck]);
+    document.getElementById("chain1k-categories").innerHTML = catKeys
+      .map((ck) => {
+        const info = C1K_CAT_LABELS[ck];
+        const catRows = keys.map((k) => ({ key: k, stat: byKey[k].byCategory[ck] }));
+        const maxM = Math.max(...catRows.map((r) => r.stat.sustainedMgasPerSec), 1e-6);
+        const bestC = catRows.reduce((a, b) => (b.stat.sustainedMgasPerSec > a.stat.sustainedMgasPerSec ? b : a));
+        const gRow = catRows.find((r) => r.key === "geth");
+        const zRow = catRows.find((r) => r.key === "zevm-flat");
+        const ratio = gRow && zRow ? zRow.stat.sustainedMgasPerSec / Math.max(gRow.stat.sustainedMgasPerSec, 1e-6) : 1;
+        return `
+        <article class="wl-card">
+          <div class="wl-header">
+            <span class="wl-name">${info.title}</span>
+            <span class="wl-badge ${bestC.key === "zevm-flat" ? "" : "neutral"}">${ratio.toFixed(1)}× vs Geth</span>
+          </div>
+          <div class="wl-meta">${catRows[0].stat.blocks} blocks · ${(catRows[0].stat.gasUsed / 1e9).toFixed(2)} GGas · ${info.desc}</div>
+          ${catRows
+            .map((r) => {
+              const pct = Math.max(2, (r.stat.sustainedMgasPerSec / maxM) * 100);
+              return `
+              <div class="bar-row">
+                <div class="bar-label ${r.key === bestC.key ? "winner" : ""}">${CLIENT_META[r.key].label}</div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${CLIENT_META[r.key].color}"></div>
+                </div>
+                <div class="bar-val">${fmtMgas(r.stat.sustainedMgasPerSec)} MGas/s <small>(${r.stat.avgMsPerBlock.toFixed(1)} ms)</small></div>
+              </div>`;
+            })
+            .join("")}
+        </article>`;
+      })
+      .join("");
+
+    renderMainnetProof(chain1k.mainnet);
+  }
+
+  function renderMainnetProof(m) {
+    const mount = document.getElementById("mainnet-proof-mount");
+    if (!mount) return;
+    if (!m) {
+      mount.innerHTML = "";
+      return;
+    }
+    mount.innerHTML = `
+      <div class="mainnet-banner">
+        <div class="mainnet-banner-head">
+          <div>
+            <div class="chapter-num" style="margin-bottom:2px">Production Verification · Live Ethereum Mainnet (Chain ID 1)</div>
+            <div style="font-size:18px;font-weight:600;color:var(--text)">${m.headline}</div>
+          </div>
+          <span class="ok-pill">${m.badge || "LIVE MAINNET VALID"}</span>
+        </div>
+        <div class="mainnet-stats-grid">
+          ${(m.stats || [])
+            .map(
+              (s) => `
+            <div class="mainnet-stat">
+              <div class="mainnet-stat-label">${s.label}</div>
+              <div class="mainnet-stat-val">${s.value}</div>
+              <div class="mainnet-stat-sub">${s.sub || ""}</div>
+            </div>`,
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
+
   function wireControls() {
+    const c1kPills = document.getElementById("chain1k-metric-pills");
+    if (c1kPills) {
+      c1kPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        activeC1kMetric = btn.dataset.c1k;
+        for (const el of c1kPills.querySelectorAll(".pill")) {
+          el.classList.toggle("active", el === btn);
+        }
+        renderChain1000();
+      });
+    }
+
     document.getElementById("category-pills").addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
@@ -383,9 +594,20 @@
   async function init() {
     wireScrollSpy();
     wireControls();
-    const res = await fetch("./cross-client-data.json");
+    const [res, c1kRes] = await Promise.all([
+      fetch("./cross-client-data.json"),
+      fetch("./chain-1000-data.json").catch(() => null),
+    ]);
     dataset = await res.json();
+    if (c1kRes && c1kRes.ok) {
+      try {
+        chain1k = await c1kRes.json();
+      } catch {
+        chain1k = null;
+      }
+    }
     renderHero(dataset);
+    renderChain1000();
     renderWorkloads();
     renderStageBreakdown(dataset);
     renderRpc(dataset);

@@ -1,0 +1,1040 @@
+{
+  "schemaVersion": "1.0",
+  "benchmark": "chain-1000-real-workload",
+  "timestamp": "2026-12-07T05:50:21.836Z",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 48,
+    "cpuModel": "AMD EPYC 7443P 24-Core Processor",
+    "totalMemGiB": 251.6
+  },
+  "config": {
+    "blocks": 1000,
+    "prestateAccounts": 10000,
+    "prestateHolders": 2000,
+    "gasLimit": 60000000,
+    "cacheMb": 2048,
+    "scheduleMix": {
+      "defi_erc20": "40%",
+      "eth_transfers": "25%",
+      "mixed_mainnet": "15%",
+      "state_expansion": "10%",
+      "evm_compute": "5%",
+      "precompile_mix": "5%"
+    }
+  },
+  "chain": {
+    "genesisHash": "0xbd6f67808d7e3a5cd0c780c127c2f4bfcae616d1354174725ed71e21c0969cae",
+    "genesisStateRoot": "0xcfa27c2eefb8e340fb9818f517970112b68096dacedfe973fd79b073c3e92752",
+    "headBlockNumber": 1000,
+    "headHash": "0x69a8ddebacdda13511bd0513d369d4d66a8f42512d2df533bc973a91e3a5dce6",
+    "headStateRoot": "0x62c5dbad4e5094bcca354c33add2a1fe6c438c74fa60043547b87b3974e94de8",
+    "totalTxs": 384400,
+    "totalGasUsed": 14891151866
+  },
+  "clients": [
+    {
+      "key": "zevm-flat",
+      "client": "zevm-flat (zevm/0.2.0)",
+      "clientVersion": "zevm/0.2.0",
+      "storage": "on-disk",
+      "readyMs": 118.5,
+      "blocksExecuted": 1000,
+      "totalTxs": 384400,
+      "totalGasUsed": 14891151866,
+      "totalWallClockSec": 27.389,
+      "totalNewPayloadSec": 21.359,
+      "totalFcuSec": 5.89,
+      "avgMsPerBlock": 27.39,
+      "p50MsPerBlock": 23.05,
+      "p95MsPerBlock": 57.44,
+      "p99MsPerBlock": 59.27,
+      "maxMsPerBlock": 366.43,
+      "p50NewPayloadMs": 18.05,
+      "p95NewPayloadMs": 56.62,
+      "sustainedMgasPerSec": 543.69,
+      "newPayloadMgasPerSec": 697.17,
+      "blocksPerSec": 36.51,
+      "txsPerSec": 14034.8,
+      "peakRssMiB": 723.9,
+      "finalDiskBytes": 469319680,
+      "finalDiskMiB": 447.6,
+      "consensus": {
+        "genesisHash": "0xbd6f67808d7e3a5cd0c780c127c2f4bfcae616d1354174725ed71e21c0969cae",
+        "headBlockNumber": 1000,
+        "headHash": "0x69a8ddebacdda13511bd0513d369d4d66a8f42512d2df533bc973a91e3a5dce6",
+        "headStateRoot": "0x62c5dbad4e5094bcca354c33add2a1fe6c438c74fa60043547b87b3974e94de8",
+        "zeroDiffCheckpoints": "5/5"
+      },
+      "windows": [
+        {
+          "fromBlock": 1,
+          "toBlock": 100,
+          "blocks": 100,
+          "wallSec": 2.465,
+          "avgMsPerBlock": 24.65,
+          "avgNpMsPerBlock": 20.29,
+          "sustainedMgasPerSec": 604.11,
+          "gasUsed": 1489115537,
+          "txCount": 38440,
+          "rssMiB": 188.8
+        },
+        {
+          "fromBlock": 101,
+          "toBlock": 200,
+          "blocks": 100,
+          "wallSec": 2.845,
+          "avgMsPerBlock": 28.45,
+          "avgNpMsPerBlock": 20.61,
+          "sustainedMgasPerSec": 523.4,
+          "gasUsed": 1489115189,
+          "txCount": 38440,
+          "rssMiB": 208.9
+        },
+        {
+          "fromBlock": 201,
+          "toBlock": 300,
+          "blocks": 100,
+          "wallSec": 2.539,
+          "avgMsPerBlock": 25.39,
+          "avgNpMsPerBlock": 20.57,
+          "sustainedMgasPerSec": 586.39,
+          "gasUsed": 1489114997,
+          "txCount": 38440,
+          "rssMiB": 355.7
+        },
+        {
+          "fromBlock": 301,
+          "toBlock": 400,
+          "blocks": 100,
+          "wallSec": 2.827,
+          "avgMsPerBlock": 28.27,
+          "avgNpMsPerBlock": 20.56,
+          "sustainedMgasPerSec": 526.81,
+          "gasUsed": 1489115225,
+          "txCount": 38440,
+          "rssMiB": 367.6
+        },
+        {
+          "fromBlock": 401,
+          "toBlock": 500,
+          "blocks": 100,
+          "wallSec": 2.585,
+          "avgMsPerBlock": 25.85,
+          "avgNpMsPerBlock": 20.69,
+          "sustainedMgasPerSec": 575.98,
+          "gasUsed": 1489115285,
+          "txCount": 38440,
+          "rssMiB": 507.4
+        },
+        {
+          "fromBlock": 501,
+          "toBlock": 600,
+          "blocks": 100,
+          "wallSec": 2.85,
+          "avgMsPerBlock": 28.5,
+          "avgNpMsPerBlock": 24.03,
+          "sustainedMgasPerSec": 522.46,
+          "gasUsed": 1489115129,
+          "txCount": 38440,
+          "rssMiB": 544
+        },
+        {
+          "fromBlock": 601,
+          "toBlock": 700,
+          "blocks": 100,
+          "wallSec": 2.873,
+          "avgMsPerBlock": 28.73,
+          "avgNpMsPerBlock": 20.67,
+          "sustainedMgasPerSec": 518.24,
+          "gasUsed": 1489115261,
+          "txCount": 38440,
+          "rssMiB": 560.1
+        },
+        {
+          "fromBlock": 701,
+          "toBlock": 800,
+          "blocks": 100,
+          "wallSec": 2.606,
+          "avgMsPerBlock": 26.06,
+          "avgNpMsPerBlock": 20.92,
+          "sustainedMgasPerSec": 571.37,
+          "gasUsed": 1489115153,
+          "txCount": 38440,
+          "rssMiB": 696.4
+        },
+        {
+          "fromBlock": 801,
+          "toBlock": 900,
+          "blocks": 100,
+          "wallSec": 2.903,
+          "avgMsPerBlock": 29.03,
+          "avgNpMsPerBlock": 24.32,
+          "sustainedMgasPerSec": 513,
+          "gasUsed": 1489115105,
+          "txCount": 38440,
+          "rssMiB": 713
+        },
+        {
+          "fromBlock": 901,
+          "toBlock": 1000,
+          "blocks": 100,
+          "wallSec": 2.895,
+          "avgMsPerBlock": 28.95,
+          "avgNpMsPerBlock": 20.95,
+          "sustainedMgasPerSec": 514.37,
+          "gasUsed": 1489114985,
+          "txCount": 38440,
+          "rssMiB": 723.9
+        }
+      ],
+      "byCategory": {
+        "defi_erc20": {
+          "blocks": 400,
+          "gasUsed": 5132091264,
+          "txCount": 153600,
+          "totalSec": 7.6,
+          "avgMsPerBlock": 19,
+          "avgNpMsPerBlock": 13.69,
+          "sustainedMgasPerSec": 675.25,
+          "newPayloadMgasPerSec": 937.32
+        },
+        "eth_transfers": {
+          "blocks": 250,
+          "gasUsed": 4032000000,
+          "txCount": 192000,
+          "totalSec": 6.841,
+          "avgMsPerBlock": 27.36,
+          "avgNpMsPerBlock": 19.01,
+          "sustainedMgasPerSec": 589.41,
+          "newPayloadMgasPerSec": 848.6
+        },
+        "mixed_mainnet": {
+          "blocks": 150,
+          "gasUsed": 2574405126,
+          "txCount": 37200,
+          "totalSec": 5.715,
+          "avgMsPerBlock": 38.1,
+          "avgNpMsPerBlock": 31.73,
+          "sustainedMgasPerSec": 450.46,
+          "newPayloadMgasPerSec": 540.83
+        },
+        "state_expansion": {
+          "blocks": 100,
+          "gasUsed": 1790189408,
+          "txCount": 800,
+          "totalSec": 1.555,
+          "avgMsPerBlock": 15.55,
+          "avgNpMsPerBlock": 7.61,
+          "sustainedMgasPerSec": 1151.49,
+          "newPayloadMgasPerSec": 2351.31
+        },
+        "evm_compute": {
+          "blocks": 50,
+          "gasUsed": 1023680000,
+          "txCount": 400,
+          "totalSec": 2.773,
+          "avgMsPerBlock": 55.47,
+          "avgNpMsPerBlock": 54.82,
+          "sustainedMgasPerSec": 369.1,
+          "newPayloadMgasPerSec": 373.5
+        },
+        "precompile_mix": {
+          "blocks": 50,
+          "gasUsed": 338786068,
+          "txCount": 400,
+          "totalSec": 2.905,
+          "avgMsPerBlock": 58.1,
+          "avgNpMsPerBlock": 57.41,
+          "sustainedMgasPerSec": 116.62,
+          "newPayloadMgasPerSec": 118.02
+        }
+      },
+      "zevmTelemetrySummary": null
+    },
+    {
+      "key": "nethermind",
+      "client": "nethermind (Nethermind/v2.3.0+8b187c8c-f/linux-x64/dotnet11.0.0)",
+      "clientVersion": "Nethermind/v2.3.0+8b187c8c-f/linux-x64/dotnet11.0.0",
+      "storage": "on-disk",
+      "readyMs": 5869.6,
+      "blocksExecuted": 1000,
+      "totalTxs": 384400,
+      "totalGasUsed": 14891151866,
+      "totalWallClockSec": 14.524,
+      "totalNewPayloadSec": 13.555,
+      "totalFcuSec": 0.75,
+      "avgMsPerBlock": 14.52,
+      "p50MsPerBlock": 11.13,
+      "p95MsPerBlock": 32.7,
+      "p99MsPerBlock": 41.28,
+      "maxMsPerBlock": 126.94,
+      "p50NewPayloadMs": 10.16,
+      "p95NewPayloadMs": 31.62,
+      "sustainedMgasPerSec": 1025.29,
+      "newPayloadMgasPerSec": 1098.54,
+      "blocksPerSec": 68.85,
+      "txsPerSec": 26466.8,
+      "peakRssMiB": 3036.1,
+      "finalDiskBytes": 277942272,
+      "finalDiskMiB": 265.1,
+      "consensus": {
+        "genesisHash": "0xbd6f67808d7e3a5cd0c780c127c2f4bfcae616d1354174725ed71e21c0969cae",
+        "headBlockNumber": 1000,
+        "headHash": "0x69a8ddebacdda13511bd0513d369d4d66a8f42512d2df533bc973a91e3a5dce6",
+        "headStateRoot": "0x62c5dbad4e5094bcca354c33add2a1fe6c438c74fa60043547b87b3974e94de8",
+        "zeroDiffCheckpoints": "5/5"
+      },
+      "windows": [
+        {
+          "fromBlock": 1,
+          "toBlock": 100,
+          "blocks": 100,
+          "wallSec": 2.558,
+          "avgMsPerBlock": 25.58,
+          "avgNpMsPerBlock": 24.45,
+          "sustainedMgasPerSec": 582.05,
+          "gasUsed": 1489115537,
+          "txCount": 38440,
+          "rssMiB": 944.3
+        },
+        {
+          "fromBlock": 101,
+          "toBlock": 200,
+          "blocks": 100,
+          "wallSec": 2.202,
+          "avgMsPerBlock": 22.02,
+          "avgNpMsPerBlock": 20.81,
+          "sustainedMgasPerSec": 676.38,
+          "gasUsed": 1489115189,
+          "txCount": 38440,
+          "rssMiB": 1192.7
+        },
+        {
+          "fromBlock": 201,
+          "toBlock": 300,
+          "blocks": 100,
+          "wallSec": 2.774,
+          "avgMsPerBlock": 27.74,
+          "avgNpMsPerBlock": 26.54,
+          "sustainedMgasPerSec": 536.79,
+          "gasUsed": 1489114997,
+          "txCount": 38440,
+          "rssMiB": 1543.9
+        },
+        {
+          "fromBlock": 301,
+          "toBlock": 400,
+          "blocks": 100,
+          "wallSec": 1.6,
+          "avgMsPerBlock": 16,
+          "avgNpMsPerBlock": 14.94,
+          "sustainedMgasPerSec": 930.84,
+          "gasUsed": 1489115225,
+          "txCount": 38440,
+          "rssMiB": 1807.5
+        },
+        {
+          "fromBlock": 401,
+          "toBlock": 500,
+          "blocks": 100,
+          "wallSec": 1.076,
+          "avgMsPerBlock": 10.76,
+          "avgNpMsPerBlock": 9.8,
+          "sustainedMgasPerSec": 1384.54,
+          "gasUsed": 1489115285,
+          "txCount": 38440,
+          "rssMiB": 2053.8
+        },
+        {
+          "fromBlock": 501,
+          "toBlock": 600,
+          "blocks": 100,
+          "wallSec": 0.92,
+          "avgMsPerBlock": 9.2,
+          "avgNpMsPerBlock": 8.29,
+          "sustainedMgasPerSec": 1618.24,
+          "gasUsed": 1489115129,
+          "txCount": 38440,
+          "rssMiB": 2257.4
+        },
+        {
+          "fromBlock": 601,
+          "toBlock": 700,
+          "blocks": 100,
+          "wallSec": 0.861,
+          "avgMsPerBlock": 8.61,
+          "avgNpMsPerBlock": 7.77,
+          "sustainedMgasPerSec": 1728.76,
+          "gasUsed": 1489115261,
+          "txCount": 38440,
+          "rssMiB": 2392.1
+        },
+        {
+          "fromBlock": 701,
+          "toBlock": 800,
+          "blocks": 100,
+          "wallSec": 0.892,
+          "avgMsPerBlock": 8.92,
+          "avgNpMsPerBlock": 8.02,
+          "sustainedMgasPerSec": 1669.07,
+          "gasUsed": 1489115153,
+          "txCount": 38440,
+          "rssMiB": 2658.7
+        },
+        {
+          "fromBlock": 801,
+          "toBlock": 900,
+          "blocks": 100,
+          "wallSec": 0.82,
+          "avgMsPerBlock": 8.2,
+          "avgNpMsPerBlock": 7.45,
+          "sustainedMgasPerSec": 1817.01,
+          "gasUsed": 1489115105,
+          "txCount": 38440,
+          "rssMiB": 2788.8
+        },
+        {
+          "fromBlock": 901,
+          "toBlock": 1000,
+          "blocks": 100,
+          "wallSec": 0.821,
+          "avgMsPerBlock": 8.21,
+          "avgNpMsPerBlock": 7.47,
+          "sustainedMgasPerSec": 1813.32,
+          "gasUsed": 1489114985,
+          "txCount": 38440,
+          "rssMiB": 3036.1
+        }
+      ],
+      "byCategory": {
+        "defi_erc20": {
+          "blocks": 400,
+          "gasUsed": 5132091264,
+          "txCount": 153600,
+          "totalSec": 6.165,
+          "avgMsPerBlock": 15.41,
+          "avgNpMsPerBlock": 14.41,
+          "sustainedMgasPerSec": 832.47,
+          "newPayloadMgasPerSec": 890.48
+        },
+        "eth_transfers": {
+          "blocks": 250,
+          "gasUsed": 4032000000,
+          "txCount": 192000,
+          "totalSec": 2.989,
+          "avgMsPerBlock": 11.96,
+          "avgNpMsPerBlock": 10.92,
+          "sustainedMgasPerSec": 1348.99,
+          "newPayloadMgasPerSec": 1476.39
+        },
+        "mixed_mainnet": {
+          "blocks": 150,
+          "gasUsed": 2574405126,
+          "txCount": 37200,
+          "totalSec": 2.815,
+          "avgMsPerBlock": 18.77,
+          "avgNpMsPerBlock": 17.83,
+          "sustainedMgasPerSec": 914.44,
+          "newPayloadMgasPerSec": 962.64
+        },
+        "state_expansion": {
+          "blocks": 100,
+          "gasUsed": 1790189408,
+          "txCount": 800,
+          "totalSec": 0.735,
+          "avgMsPerBlock": 7.35,
+          "avgNpMsPerBlock": 6.55,
+          "sustainedMgasPerSec": 2436.52,
+          "newPayloadMgasPerSec": 2732.46
+        },
+        "evm_compute": {
+          "blocks": 50,
+          "gasUsed": 1023680000,
+          "txCount": 400,
+          "totalSec": 0.711,
+          "avgMsPerBlock": 14.22,
+          "avgNpMsPerBlock": 13.35,
+          "sustainedMgasPerSec": 1439.44,
+          "newPayloadMgasPerSec": 1533.73
+        },
+        "precompile_mix": {
+          "blocks": 50,
+          "gasUsed": 338786068,
+          "txCount": 400,
+          "totalSec": 1.109,
+          "avgMsPerBlock": 22.18,
+          "avgNpMsPerBlock": 21.28,
+          "sustainedMgasPerSec": 305.53,
+          "newPayloadMgasPerSec": 318.34
+        }
+      },
+      "zevmTelemetrySummary": null
+    },
+    {
+      "key": "reth",
+      "client": "reth (reth/v2.11.0-b9abbcc/x86_64-unknown-linux-gnu)",
+      "clientVersion": "reth/v2.11.0-b9abbcc/x86_64-unknown-linux-gnu",
+      "storage": "on-disk",
+      "readyMs": 286.5,
+      "blocksExecuted": 1000,
+      "totalTxs": 384400,
+      "totalGasUsed": 14891151866,
+      "totalWallClockSec": 19.583,
+      "totalNewPayloadSec": 18.449,
+      "totalFcuSec": 0.93,
+      "avgMsPerBlock": 19.58,
+      "p50MsPerBlock": 17.01,
+      "p95MsPerBlock": 38.18,
+      "p99MsPerBlock": 52.38,
+      "maxMsPerBlock": 65.94,
+      "p50NewPayloadMs": 15.59,
+      "p95NewPayloadMs": 36.99,
+      "sustainedMgasPerSec": 760.42,
+      "newPayloadMgasPerSec": 807.16,
+      "blocksPerSec": 51.07,
+      "txsPerSec": 19629.4,
+      "peakRssMiB": 1570.5,
+      "finalDiskBytes": 141422592,
+      "finalDiskMiB": 134.9,
+      "consensus": {
+        "genesisHash": "0xbd6f67808d7e3a5cd0c780c127c2f4bfcae616d1354174725ed71e21c0969cae",
+        "headBlockNumber": 1000,
+        "headHash": "0x69a8ddebacdda13511bd0513d369d4d66a8f42512d2df533bc973a91e3a5dce6",
+        "headStateRoot": "0x62c5dbad4e5094bcca354c33add2a1fe6c438c74fa60043547b87b3974e94de8",
+        "zeroDiffCheckpoints": "5/5"
+      },
+      "windows": [
+        {
+          "fromBlock": 1,
+          "toBlock": 100,
+          "blocks": 100,
+          "wallSec": 1.928,
+          "avgMsPerBlock": 19.28,
+          "avgNpMsPerBlock": 18.33,
+          "sustainedMgasPerSec": 772.41,
+          "gasUsed": 1489115537,
+          "txCount": 38440,
+          "rssMiB": 570.7
+        },
+        {
+          "fromBlock": 101,
+          "toBlock": 200,
+          "blocks": 100,
+          "wallSec": 1.898,
+          "avgMsPerBlock": 18.98,
+          "avgNpMsPerBlock": 17.92,
+          "sustainedMgasPerSec": 784.53,
+          "gasUsed": 1489115189,
+          "txCount": 38440,
+          "rssMiB": 833.8
+        },
+        {
+          "fromBlock": 201,
+          "toBlock": 300,
+          "blocks": 100,
+          "wallSec": 1.902,
+          "avgMsPerBlock": 19.02,
+          "avgNpMsPerBlock": 17.81,
+          "sustainedMgasPerSec": 783.1,
+          "gasUsed": 1489114997,
+          "txCount": 38440,
+          "rssMiB": 971.4
+        },
+        {
+          "fromBlock": 301,
+          "toBlock": 400,
+          "blocks": 100,
+          "wallSec": 2.086,
+          "avgMsPerBlock": 20.86,
+          "avgNpMsPerBlock": 19.64,
+          "sustainedMgasPerSec": 713.72,
+          "gasUsed": 1489115225,
+          "txCount": 38440,
+          "rssMiB": 1073.9
+        },
+        {
+          "fromBlock": 401,
+          "toBlock": 500,
+          "blocks": 100,
+          "wallSec": 2.047,
+          "avgMsPerBlock": 20.47,
+          "avgNpMsPerBlock": 19.31,
+          "sustainedMgasPerSec": 727.58,
+          "gasUsed": 1489115285,
+          "txCount": 38440,
+          "rssMiB": 1172.5
+        },
+        {
+          "fromBlock": 501,
+          "toBlock": 600,
+          "blocks": 100,
+          "wallSec": 2.076,
+          "avgMsPerBlock": 20.76,
+          "avgNpMsPerBlock": 19.45,
+          "sustainedMgasPerSec": 717.26,
+          "gasUsed": 1489115129,
+          "txCount": 38440,
+          "rssMiB": 1258.8
+        },
+        {
+          "fromBlock": 601,
+          "toBlock": 700,
+          "blocks": 100,
+          "wallSec": 1.951,
+          "avgMsPerBlock": 19.51,
+          "avgNpMsPerBlock": 18.36,
+          "sustainedMgasPerSec": 763.11,
+          "gasUsed": 1489115261,
+          "txCount": 38440,
+          "rssMiB": 1348.7
+        },
+        {
+          "fromBlock": 701,
+          "toBlock": 800,
+          "blocks": 100,
+          "wallSec": 1.917,
+          "avgMsPerBlock": 19.17,
+          "avgNpMsPerBlock": 17.85,
+          "sustainedMgasPerSec": 776.94,
+          "gasUsed": 1489115153,
+          "txCount": 38440,
+          "rssMiB": 1425.2
+        },
+        {
+          "fromBlock": 801,
+          "toBlock": 900,
+          "blocks": 100,
+          "wallSec": 1.917,
+          "avgMsPerBlock": 19.17,
+          "avgNpMsPerBlock": 18.17,
+          "sustainedMgasPerSec": 776.89,
+          "gasUsed": 1489115105,
+          "txCount": 38440,
+          "rssMiB": 1495
+        },
+        {
+          "fromBlock": 901,
+          "toBlock": 1000,
+          "blocks": 100,
+          "wallSec": 1.861,
+          "avgMsPerBlock": 18.61,
+          "avgNpMsPerBlock": 17.65,
+          "sustainedMgasPerSec": 800.02,
+          "gasUsed": 1489114985,
+          "txCount": 38440,
+          "rssMiB": 1570.5
+        }
+      ],
+      "byCategory": {
+        "defi_erc20": {
+          "blocks": 400,
+          "gasUsed": 5132091264,
+          "txCount": 153600,
+          "totalSec": 5.771,
+          "avgMsPerBlock": 14.43,
+          "avgNpMsPerBlock": 13.11,
+          "sustainedMgasPerSec": 889.3,
+          "newPayloadMgasPerSec": 978.87
+        },
+        "eth_transfers": {
+          "blocks": 250,
+          "gasUsed": 4032000000,
+          "txCount": 192000,
+          "totalSec": 5.09,
+          "avgMsPerBlock": 20.36,
+          "avgNpMsPerBlock": 19.07,
+          "sustainedMgasPerSec": 792.2,
+          "newPayloadMgasPerSec": 845.7
+        },
+        "mixed_mainnet": {
+          "blocks": 150,
+          "gasUsed": 2574405126,
+          "txCount": 37200,
+          "totalSec": 4.061,
+          "avgMsPerBlock": 27.07,
+          "avgNpMsPerBlock": 26.15,
+          "sustainedMgasPerSec": 633.98,
+          "newPayloadMgasPerSec": 656.35
+        },
+        "state_expansion": {
+          "blocks": 100,
+          "gasUsed": 1790189408,
+          "txCount": 800,
+          "totalSec": 1.082,
+          "avgMsPerBlock": 10.82,
+          "avgNpMsPerBlock": 10.06,
+          "sustainedMgasPerSec": 1654.89,
+          "newPayloadMgasPerSec": 1778.9
+        },
+        "evm_compute": {
+          "blocks": 50,
+          "gasUsed": 1023680000,
+          "txCount": 400,
+          "totalSec": 2.114,
+          "avgMsPerBlock": 42.28,
+          "avgNpMsPerBlock": 41.55,
+          "sustainedMgasPerSec": 484.25,
+          "newPayloadMgasPerSec": 492.73
+        },
+        "precompile_mix": {
+          "blocks": 50,
+          "gasUsed": 338786068,
+          "txCount": 400,
+          "totalSec": 1.466,
+          "avgMsPerBlock": 29.32,
+          "avgNpMsPerBlock": 28.64,
+          "sustainedMgasPerSec": 231.11,
+          "newPayloadMgasPerSec": 236.56
+        }
+      },
+      "zevmTelemetrySummary": null
+    },
+    {
+      "key": "geth",
+      "client": "geth (Geth/v1.17.12-unstable-91bc0a94-20261205/linux-amd64/go1.27.4)",
+      "clientVersion": "Geth/v1.17.12-unstable-91bc0a94-20261205/linux-amd64/go1.27.4",
+      "storage": "on-disk",
+      "readyMs": 712.7,
+      "blocksExecuted": 1000,
+      "totalTxs": 384400,
+      "totalGasUsed": 14891151866,
+      "totalWallClockSec": 27.852,
+      "totalNewPayloadSec": 23.102,
+      "totalFcuSec": 4.462,
+      "avgMsPerBlock": 27.85,
+      "p50MsPerBlock": 24.84,
+      "p95MsPerBlock": 60.03,
+      "p99MsPerBlock": 100.24,
+      "maxMsPerBlock": 119.14,
+      "p50NewPayloadMs": 18.77,
+      "p95NewPayloadMs": 58.59,
+      "sustainedMgasPerSec": 534.66,
+      "newPayloadMgasPerSec": 644.59,
+      "blocksPerSec": 35.9,
+      "txsPerSec": 13801.7,
+      "peakRssMiB": 759.5,
+      "finalDiskBytes": 943575040,
+      "finalDiskMiB": 899.9,
+      "consensus": {
+        "genesisHash": "0xbd6f67808d7e3a5cd0c780c127c2f4bfcae616d1354174725ed71e21c0969cae",
+        "headBlockNumber": 1000,
+        "headHash": "0x69a8ddebacdda13511bd0513d369d4d66a8f42512d2df533bc973a91e3a5dce6",
+        "headStateRoot": "0x62c5dbad4e5094bcca354c33add2a1fe6c438c74fa60043547b87b3974e94de8",
+        "zeroDiffCheckpoints": "5/5"
+      },
+      "windows": [
+        {
+          "fromBlock": 1,
+          "toBlock": 100,
+          "blocks": 100,
+          "wallSec": 2.518,
+          "avgMsPerBlock": 25.18,
+          "avgNpMsPerBlock": 20.86,
+          "sustainedMgasPerSec": 591.48,
+          "gasUsed": 1489115537,
+          "txCount": 38440,
+          "rssMiB": 279.1
+        },
+        {
+          "fromBlock": 101,
+          "toBlock": 200,
+          "blocks": 100,
+          "wallSec": 2.371,
+          "avgMsPerBlock": 23.71,
+          "avgNpMsPerBlock": 19.67,
+          "sustainedMgasPerSec": 628.08,
+          "gasUsed": 1489115189,
+          "txCount": 38440,
+          "rssMiB": 393.5
+        },
+        {
+          "fromBlock": 201,
+          "toBlock": 300,
+          "blocks": 100,
+          "wallSec": 2.445,
+          "avgMsPerBlock": 24.45,
+          "avgNpMsPerBlock": 20.05,
+          "sustainedMgasPerSec": 609.06,
+          "gasUsed": 1489114997,
+          "txCount": 38440,
+          "rssMiB": 504
+        },
+        {
+          "fromBlock": 301,
+          "toBlock": 400,
+          "blocks": 100,
+          "wallSec": 2.701,
+          "avgMsPerBlock": 27.01,
+          "avgNpMsPerBlock": 22.27,
+          "sustainedMgasPerSec": 551.36,
+          "gasUsed": 1489115225,
+          "txCount": 38440,
+          "rssMiB": 520.6
+        },
+        {
+          "fromBlock": 401,
+          "toBlock": 500,
+          "blocks": 100,
+          "wallSec": 2.874,
+          "avgMsPerBlock": 28.74,
+          "avgNpMsPerBlock": 23.97,
+          "sustainedMgasPerSec": 518.15,
+          "gasUsed": 1489115285,
+          "txCount": 38440,
+          "rssMiB": 555.7
+        },
+        {
+          "fromBlock": 501,
+          "toBlock": 600,
+          "blocks": 100,
+          "wallSec": 2.848,
+          "avgMsPerBlock": 28.48,
+          "avgNpMsPerBlock": 23.65,
+          "sustainedMgasPerSec": 522.81,
+          "gasUsed": 1489115129,
+          "txCount": 38440,
+          "rssMiB": 601
+        },
+        {
+          "fromBlock": 601,
+          "toBlock": 700,
+          "blocks": 100,
+          "wallSec": 3.304,
+          "avgMsPerBlock": 33.04,
+          "avgNpMsPerBlock": 27.6,
+          "sustainedMgasPerSec": 450.76,
+          "gasUsed": 1489115261,
+          "txCount": 38440,
+          "rssMiB": 639.1
+        },
+        {
+          "fromBlock": 701,
+          "toBlock": 800,
+          "blocks": 100,
+          "wallSec": 3.057,
+          "avgMsPerBlock": 30.57,
+          "avgNpMsPerBlock": 25.44,
+          "sustainedMgasPerSec": 487.05,
+          "gasUsed": 1489115153,
+          "txCount": 38440,
+          "rssMiB": 686
+        },
+        {
+          "fromBlock": 801,
+          "toBlock": 900,
+          "blocks": 100,
+          "wallSec": 2.893,
+          "avgMsPerBlock": 28.93,
+          "avgNpMsPerBlock": 24.08,
+          "sustainedMgasPerSec": 514.69,
+          "gasUsed": 1489115105,
+          "txCount": 38440,
+          "rssMiB": 731.4
+        },
+        {
+          "fromBlock": 901,
+          "toBlock": 1000,
+          "blocks": 100,
+          "wallSec": 2.841,
+          "avgMsPerBlock": 28.41,
+          "avgNpMsPerBlock": 23.44,
+          "sustainedMgasPerSec": 524.15,
+          "gasUsed": 1489114985,
+          "txCount": 38440,
+          "rssMiB": 759.5
+        }
+      ],
+      "byCategory": {
+        "defi_erc20": {
+          "blocks": 400,
+          "gasUsed": 5132091264,
+          "txCount": 153600,
+          "totalSec": 8.324,
+          "avgMsPerBlock": 20.81,
+          "avgNpMsPerBlock": 15.06,
+          "sustainedMgasPerSec": 616.56,
+          "newPayloadMgasPerSec": 851.84
+        },
+        "eth_transfers": {
+          "blocks": 250,
+          "gasUsed": 4032000000,
+          "txCount": 192000,
+          "totalSec": 7.473,
+          "avgMsPerBlock": 29.89,
+          "avgNpMsPerBlock": 23.27,
+          "sustainedMgasPerSec": 539.53,
+          "newPayloadMgasPerSec": 693.06
+        },
+        "mixed_mainnet": {
+          "blocks": 150,
+          "gasUsed": 2574405126,
+          "txCount": 37200,
+          "totalSec": 5.362,
+          "avgMsPerBlock": 35.75,
+          "avgNpMsPerBlock": 31.83,
+          "sustainedMgasPerSec": 480.13,
+          "newPayloadMgasPerSec": 539.26
+        },
+        "state_expansion": {
+          "blocks": 100,
+          "gasUsed": 1790189408,
+          "txCount": 800,
+          "totalSec": 1.205,
+          "avgMsPerBlock": 12.05,
+          "avgNpMsPerBlock": 11.02,
+          "sustainedMgasPerSec": 1486,
+          "newPayloadMgasPerSec": 1624.33
+        },
+        "evm_compute": {
+          "blocks": 50,
+          "gasUsed": 1023680000,
+          "txCount": 400,
+          "totalSec": 4.12,
+          "avgMsPerBlock": 82.39,
+          "avgNpMsPerBlock": 81.39,
+          "sustainedMgasPerSec": 248.48,
+          "newPayloadMgasPerSec": 251.55
+        },
+        "precompile_mix": {
+          "blocks": 50,
+          "gasUsed": 338786068,
+          "txCount": 400,
+          "totalSec": 1.369,
+          "avgMsPerBlock": 27.37,
+          "avgNpMsPerBlock": 26.28,
+          "sustainedMgasPerSec": 247.54,
+          "newPayloadMgasPerSec": 257.83
+        }
+      },
+      "zevmTelemetrySummary": null
+    }
+  ],
+  "mainnet": {
+    "headline": "Full Ethereum Mainnet Synced & Validating Live Tip Blocks with Lighthouse v8.3.3",
+    "badge": "SYNC_DISTANCE=0 · IS_OPTIMISTIC=FALSE · VALID",
+    "recordedAt": "2026-12-07T06:05:52Z",
+    "host": "nyc-02 (x86_64 Linux, NVMe, --storage-engine flat_lsm --cache-mb 8192)",
+    "consensusClient": "Lighthouse/v8.3.3-57c2abc (slot 15816627, sync_distance=0, is_syncing=false, is_optimistic=false, el_offline=false)",
+    "executionClient": "zevm/0.2.0 (flat_lsm + Guillotine default 64-bit EVM)",
+    "snapSync": {
+      "accounts": 436510449,
+      "storageSlotsApprox": 1550000000,
+      "bytecodesApprox": 2700000,
+      "diskUsageGiB": 496
+    },
+    "liveTip": {
+      "consecutiveBlocksVerified": 812,
+      "blockRange": "26575620..26576431",
+      "headBlockNumber": 26576431,
+      "headHash": "0x672ae274d22a5c7bcbbe418bc149a49cc22c745e9f8fc7dcd788b34ed0fe519c",
+      "stateRoot": "0x8881c3dc565d7cebedf81a826eaeb32dc1b45e7679db69b7e07fd7b0b885b59b",
+      "receiptsRoot": "0xe3f4b8824d65ce82794979a86c2b7a9139f635805afc2b658acee57cfaf2e4e6",
+      "residentMemoryGiB": 10.67,
+      "wethTotalSupplyHex": "0x00000000000000000000000000000000000000000001aca5acb22e55585dcf5f",
+      "usdcTotalSupplyHex": "0x00000000000000000000000000000000000000000000000000a2a499be73c02e",
+      "sampleLiveBlocks": [
+        {
+          "blockNumber": 26576421,
+          "txCount": 105,
+          "gasUsedM": 8,
+          "totalMs": 145.1,
+          "evmMs": 33.3,
+          "trieMs": 68.6,
+          "persistMs": 3.1
+        },
+        {
+          "blockNumber": 26576422,
+          "txCount": 204,
+          "gasUsedM": 25.59,
+          "totalMs": 140.9,
+          "evmMs": 73.2,
+          "trieMs": 15,
+          "persistMs": 5.8
+        },
+        {
+          "blockNumber": 26576424,
+          "txCount": 135,
+          "gasUsedM": 15.31,
+          "totalMs": 101.2,
+          "evmMs": 65,
+          "trieMs": 8.1,
+          "persistMs": 3.6
+        },
+        {
+          "blockNumber": 26576425,
+          "txCount": 31,
+          "gasUsedM": 12.81,
+          "totalMs": 87,
+          "evmMs": 68.7,
+          "trieMs": 4.8,
+          "persistMs": 1.1
+        },
+        {
+          "blockNumber": 26576426,
+          "txCount": 365,
+          "gasUsedM": 18.52,
+          "totalMs": 161.6,
+          "evmMs": 64.8,
+          "trieMs": 30.9,
+          "persistMs": 6.9
+        },
+        {
+          "blockNumber": 26576427,
+          "txCount": 222,
+          "gasUsedM": 31.61,
+          "totalMs": 186.6,
+          "evmMs": 79.8,
+          "trieMs": 57.6,
+          "persistMs": 6.2
+        },
+        {
+          "blockNumber": 26576429,
+          "txCount": 215,
+          "gasUsedM": 24.69,
+          "totalMs": 163,
+          "evmMs": 68.9,
+          "trieMs": 22.5,
+          "persistMs": 4.3
+        },
+        {
+          "blockNumber": 26576431,
+          "txCount": 191,
+          "gasUsedM": 33.57,
+          "totalMs": 175.7,
+          "evmMs": 87.5,
+          "trieMs": 40.5,
+          "persistMs": 9.9
+        }
+      ]
+    },
+    "stats": [
+      {
+        "label": "Mainnet State Synced",
+        "value": "436.5M accts",
+        "sub": "~1.55B slots · ~2.7M codes · 496 GB disk"
+      },
+      {
+        "label": "Consecutive Verified Blocks",
+        "value": "812 blocks",
+        "sub": "#26575620..#26576431 · 0 stateRoot diffs"
+      },
+      {
+        "label": "Warm Live Tip Latency",
+        "value": "87–187 ms",
+        "sub": "Up to 191 MGas/s on 33.6M-gas live blocks"
+      },
+      {
+        "label": "Lighthouse CL Parity",
+        "value": "sync_distance 0",
+        "sub": "is_syncing=false · is_optimistic=false · el_offline=false"
+      },
+      {
+        "label": "Live PathTrie + Persist",
+        "value": "5–58 ms / 1–10 ms",
+        "sub": "Bounded 10.7 GiB RSS on 436.5M-acct state"
+      }
+    ]
+  }
+}
