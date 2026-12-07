@@ -113,7 +113,7 @@
       "repo": "https://github.com/evmts/zevm",
       "ownerRepo": "evmts/zevm",
       "latestRelease": "v0.2.0",
-      "releasePublishedAt": "2026-12-06",
+      "releasePublishedAt": "2026-12-07",
       "language": "Zig",
       "storage": "FlatDB + PathTrie + Native LSM + Guillotine EVM",
       "minConfigs": 2,

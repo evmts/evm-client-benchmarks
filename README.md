@@ -25,7 +25,7 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 | `besu` | Hyperledger Besu | [besu-eth/besu](https://github.com/besu-eth/besu) | `26.11.3` (2026-11-27) | Java (JVM) | Bonsai Trie + RocksDB | 2 |
 | `erigon` | Erigon | [erigontech/erigon](https://github.com/erigontech/erigon) | `v3.8.3` (2026-12-02) | Go | MDBX + Erigon 3 Snapshots | 2 |
 | `ethrex` | Ethrex | [lambdaclass/ethrex](https://github.com/lambdaclass/ethrex) | `v33.0.0` (2026-11-28) | Rust | MDBX / RocksDB + LEVM | 2 |
-| `zevm` | ZEVM | [evmts/zevm](https://github.com/evmts/zevm) | `v0.2.0` (2026-12-06) | Zig | FlatDB + PathTrie + Native LSM + Guillotine EVM | 2 |
+| `zevm` | ZEVM | [evmts/zevm](https://github.com/evmts/zevm) | `v0.2.0` (2026-12-07) | Zig | FlatDB + PathTrie + Native LSM + Guillotine EVM | 2 |
 
 **Upstream Harness & Hardware References:**
 - [ethpandaops/benchmarkoor](https://github.com/ethpandaops/benchmarkoor) (`v0.1.0`, 2026-02-17)
@@ -39,7 +39,7 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 
 All containerized clients run on Linux `--network host` (`host-loopback`) alongside native ZEVM to eliminate rootless published-port proxy distortion; memory reports kernel `VmHWM` peak resident high-water mark from `/proc/<pid>/status`:
 
-| Client | Engine API Wall (Continuous) | Avg ms/blk | p50 / p99 ms | Sustained MGas/s | Peak `VmHWM` | Final Disk |
+| Client | Engine API Wall (Continuous) | Avg ms/blk | p50 / p99 ms | Engine API MGas/s | Peak `VmHWM` | Final Disk |
 |---|---:|---:|---:|---:|---:|---:|
 | **Reth v2.11.0** | **13.84 s** (14.39 s) | 13.84 ms | 12.04 / 41.18 ms | 1,076.0 MGas/s | 1,275.7 MiB | 134.9 MiB |
 | **Nethermind v2.3.0 (HalfPath)** | **14.27 s** (14.85 s) | 14.27 ms | 12.54 / 38.53 ms | 1,043.3 MGas/s | 2,949.0 MiB | 261.8 MiB |
@@ -225,7 +225,7 @@ Every production scope that reads a file, parses JSON, casts or asserts past the
 
 - **Shared methodology & statistical library:** [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology) ([`SKILL.md`](https://github.com/evmts/benchmark-methodology/blob/main/SKILL.md), [`METHODOLOGY.md`](https://github.com/evmts/benchmark-methodology/blob/main/METHODOLOGY.md))
 - **Full-client methodology & specs:** [`METHODOLOGY.md`](./METHODOLOGY.md), [`harnesses/spec.md`](./harnesses/spec.md), [`research/controversies.md`](./research/controversies.md)
-- **Tevm execution & node stack:** [Guillotine](https://guillotine.tevm.sh) (`reth-guillotine`), [ZEVM](https://zevm.sh) (watchlist), [Tevm](https://tevm.sh), [Voltaire](https://voltaire.tevm.sh), and [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)
+- **Tevm execution & node stack:** [Guillotine](https://guillotine.tevm.sh) (`reth-guillotine`), [ZEVM](https://zevm.sh) (`zevm`, active full client), [Tevm](https://tevm.sh), [Voltaire](https://voltaire.tevm.sh), and [`evmts/evm2-turbo`](https://github.com/evmts/evm2-turbo)
 - **Workflow orchestration:** [Smithers](https://smithers.sh) (`smithers/`, `.smithers/`)
 
 ## License
