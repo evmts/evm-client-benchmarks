@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "timestamp": "2026-12-07T20:11:20.211Z",
+  "timestamp": "2026-12-08T00:03:43.755Z",
   "arch": "x64",
   "platform": "linux",
   "cpus": 48,
@@ -20,14 +20,14 @@
     "clientsTotal": 4
   },
   "loadavgStart": [
-    23.47,
-    16.2,
-    14.71
+    10,
+    6.33,
+    5.49
   ],
   "loadavgEnd": [
-    13.96,
-    15.52,
-    14.92
+    6.92,
+    6.79,
+    5.87
   ],
   "runs": [
     {
@@ -35,26 +35,26 @@
       "client": "nethermind (docker)",
       "storage": "on-disk",
       "clientVersion": "Nethermind/v2.3.0+8b187c8c-f/linux-x64/dotnet11.0.0",
-      "finalDataBytes": 267341824,
+      "finalDataBytes": 266973184,
       "blocks": [
         {
           "name": "warmup",
           "category": "warmup",
           "txCount": 1,
           "gasUsed": 21000,
-          "newPayloadMs": 11.029044,
-          "fcuMs": 1.919247,
-          "totalMs": 12.827737,
-          "newPayloadMgasS": 1.9040634890929804,
-          "endToEndMgasS": 1.6370775297310818,
+          "newPayloadMs": 9.591655,
+          "fcuMs": 1.597831,
+          "totalMs": 11.189485999999999,
+          "newPayloadMgasS": 2.189403184330546,
+          "endToEndMgasS": 1.8767618101492778,
           "newPayloadMsSpread": {
-            "median": 11.029044,
-            "min": 10.101377,
-            "max": 11.477772,
+            "median": 9.591655,
+            "min": 8.845897,
+            "max": 10.874174,
             "samples": [
-              11.477772,
-              11.029044,
-              10.101377
+              10.874174,
+              8.845897,
+              9.591655
             ]
           }
         },
@@ -63,19 +63,19 @@
           "category": "evm_compute",
           "txCount": 10,
           "gasUsed": 25592000,
-          "newPayloadMs": 93.378258,
-          "fcuMs": 0.99395,
-          "totalMs": 94.372208,
-          "newPayloadMgasS": 274.06808124435133,
-          "endToEndMgasS": 271.18153259696965,
+          "newPayloadMs": 121.72065,
+          "fcuMs": 0.825822,
+          "totalMs": 122.311282,
+          "newPayloadMgasS": 210.25191699189907,
+          "endToEndMgasS": 209.23662626641425,
           "newPayloadMsSpread": {
-            "median": 93.378258,
-            "min": 72.953876,
-            "max": 111.511058,
+            "median": 121.72065,
+            "min": 115.010456,
+            "max": 122.53343,
             "samples": [
-              111.511058,
-              72.953876,
-              93.378258
+              122.53343,
+              121.72065,
+              115.010456
             ]
           }
         },
@@ -84,19 +84,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739968,
-          "newPayloadMs": 50.889578,
-          "fcuMs": 1.106945,
-          "totalMs": 52.369088,
-          "newPayloadMgasS": 328.94688181536895,
-          "endToEndMgasS": 319.653609396444,
+          "newPayloadMs": 41.622834,
+          "fcuMs": 0.730667,
+          "totalMs": 42.353500999999994,
+          "newPayloadMgasS": 402.18232136716114,
+          "endToEndMgasS": 395.24402008702896,
           "newPayloadMsSpread": {
-            "median": 50.889578,
-            "min": 47.418848,
-            "max": 51.350426,
+            "median": 41.622834,
+            "min": 38.730763,
+            "max": 43.91864,
             "samples": [
-              50.889578,
-              51.350426,
-              47.418848
+              38.730763,
+              43.91864,
+              41.622834
             ]
           }
         },
@@ -105,19 +105,19 @@
           "category": "state_mpt",
           "txCount": 12,
           "gasUsed": 26852844,
-          "newPayloadMs": 15.036076,
-          "fcuMs": 0.961419,
-          "totalMs": 15.85772,
-          "newPayloadMgasS": 1785.8944048965968,
-          "endToEndMgasS": 1693.3609623577663,
+          "newPayloadMs": 12.839428,
+          "fcuMs": 0.722717,
+          "totalMs": 13.752393,
+          "newPayloadMgasS": 2091.4361605517006,
+          "endToEndMgasS": 1952.5942866815979,
           "newPayloadMsSpread": {
-            "median": 15.036076,
-            "min": 13.551516,
-            "max": 15.536695,
+            "median": 12.839428,
+            "min": 12.470445,
+            "max": 13.322597,
             "samples": [
-              15.036076,
-              13.551516,
-              15.536695
+              13.322597,
+              12.839428,
+              12.470445
             ]
           }
         },
@@ -126,19 +126,19 @@
           "category": "sig_and_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 29.139532,
-          "fcuMs": 2.957529,
-          "totalMs": 31.81634,
-          "newPayloadMgasS": 720.6704623807959,
-          "endToEndMgasS": 660.0382067830554,
+          "newPayloadMs": 24.237742,
+          "fcuMs": 3.271225,
+          "totalMs": 29.575916,
+          "newPayloadMgasS": 866.4173420114794,
+          "endToEndMgasS": 710.0371802516615,
           "newPayloadMsSpread": {
-            "median": 29.139532,
-            "min": 28.858811,
-            "max": 31.588512,
+            "median": 24.237742,
+            "min": 24.226692,
+            "max": 26.304691,
             "samples": [
-              31.588512,
-              28.858811,
-              29.139532
+              26.304691,
+              24.237742,
+              24.226692
             ]
           }
         },
@@ -147,19 +147,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12996710,
-          "newPayloadMs": 43.798063,
-          "fcuMs": 1.061013,
-          "totalMs": 44.859076,
-          "newPayloadMgasS": 296.74166184015945,
-          "endToEndMgasS": 289.72308747509646,
+          "newPayloadMs": 35.262822,
+          "fcuMs": 0.582342,
+          "totalMs": 35.793272,
+          "newPayloadMgasS": 368.5669286479681,
+          "endToEndMgasS": 363.104831544878,
           "newPayloadMsSpread": {
-            "median": 43.798063,
-            "min": 42.809743,
-            "max": 44.201229,
+            "median": 35.262822,
+            "min": 31.767588,
+            "max": 36.28443,
             "samples": [
-              42.809743,
-              44.201229,
-              43.798063
+              31.767588,
+              36.28443,
+              35.262822
             ]
           }
         },
@@ -168,19 +168,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 7990750,
-          "newPayloadMs": 25.358481,
-          "fcuMs": 1.240549,
-          "totalMs": 26.456655,
-          "newPayloadMgasS": 315.11154000115386,
-          "endToEndMgasS": 302.03175722705686,
+          "newPayloadMs": 20.551192,
+          "fcuMs": 0.576741,
+          "totalMs": 21.127933,
+          "newPayloadMgasS": 388.8217286861025,
+          "endToEndMgasS": 378.20784456293006,
           "newPayloadMsSpread": {
-            "median": 25.358481,
-            "min": 24.964425,
-            "max": 27.147863,
+            "median": 20.551192,
+            "min": 19.69611,
+            "max": 21.420274,
             "samples": [
-              25.358481,
-              24.964425,
-              27.147863
+              21.420274,
+              20.551192,
+              19.69611
             ]
           }
         },
@@ -189,19 +189,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12605900,
-          "newPayloadMs": 26.154983,
-          "fcuMs": 0.773101,
-          "totalMs": 26.928084000000002,
-          "newPayloadMgasS": 481.969344044307,
-          "endToEndMgasS": 468.13208099024047,
+          "newPayloadMs": 14.658597,
+          "fcuMs": 0.820281,
+          "totalMs": 16.382933,
+          "newPayloadMgasS": 859.9663392069514,
+          "endToEndMgasS": 769.4531864349319,
           "newPayloadMsSpread": {
-            "median": 26.154983,
-            "min": 25.163673,
-            "max": 27.516787,
+            "median": 14.658597,
+            "min": 13.704881,
+            "max": 24.004703,
             "samples": [
-              25.163673,
-              27.516787,
-              26.154983
+              13.704881,
+              14.658597,
+              24.004703
             ]
           }
         },
@@ -210,19 +210,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739980,
-          "newPayloadMs": 38.801092,
-          "fcuMs": 0.916117,
-          "totalMs": 39.592743999999996,
-          "newPayloadMgasS": 431.4306411788617,
-          "endToEndMgasS": 422.8042390797668,
+          "newPayloadMs": 40.283032,
+          "fcuMs": 0.844252,
+          "totalMs": 41.186786999999995,
+          "newPayloadMgasS": 415.5590870121197,
+          "endToEndMgasS": 406.44054123474115,
           "newPayloadMsSpread": {
-            "median": 38.801092,
-            "min": 34.508989,
-            "max": 40.507811,
+            "median": 40.283032,
+            "min": 32.359202,
+            "max": 43.200893,
             "samples": [
-              40.507811,
-              34.508989,
-              38.801092
+              40.283032,
+              43.200893,
+              32.359202
             ]
           }
         },
@@ -231,19 +231,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 40.293682,
-          "fcuMs": 1.115015,
-          "totalMs": 41.498670999999995,
-          "newPayloadMgasS": 521.1735179723711,
-          "endToEndMgasS": 506.04030186894425,
+          "newPayloadMs": 34.310485,
+          "fcuMs": 0.767789,
+          "totalMs": 35.050413999999996,
+          "newPayloadMgasS": 612.0578009899889,
+          "endToEndMgasS": 599.1370030607912,
           "newPayloadMsSpread": {
-            "median": 40.293682,
-            "min": 38.396936,
-            "max": 40.398626,
+            "median": 34.310485,
+            "min": 33.872428,
+            "max": 35.853234,
             "samples": [
-              40.398626,
-              40.293682,
-              38.396936
+              34.310485,
+              33.872428,
+              35.853234
             ]
           }
         },
@@ -252,19 +252,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638724,
-          "newPayloadMs": 42.318914,
-          "fcuMs": 1.318894,
-          "totalMs": 43.637808,
-          "newPayloadMgasS": 393.17464526618056,
-          "endToEndMgasS": 381.29147091897926,
+          "newPayloadMs": 30.954148,
+          "fcuMs": 0.7837,
+          "totalMs": 31.737848,
+          "newPayloadMgasS": 537.5280883195363,
+          "endToEndMgasS": 524.2549526357301,
           "newPayloadMsSpread": {
-            "median": 42.318914,
-            "min": 38.53294,
-            "max": 43.598105,
+            "median": 30.954148,
+            "min": 28.033296,
+            "max": 34.506162,
             "samples": [
-              38.53294,
-              42.318914,
-              43.598105
+              34.506162,
+              28.033296,
+              30.954148
             ]
           }
         },
@@ -273,19 +273,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 58.607239,
-          "fcuMs": 1.692828,
-          "totalMs": 60.300067,
-          "newPayloadMgasS": 358.3175109136262,
-          "endToEndMgasS": 348.2583195139734,
+          "newPayloadMs": 46.732768,
+          "fcuMs": 0.7871,
+          "totalMs": 47.713546,
+          "newPayloadMgasS": 449.3634958665406,
+          "endToEndMgasS": 440.12658375883444,
           "newPayloadMsSpread": {
-            "median": 58.607239,
-            "min": 55.817777,
-            "max": 60.858829,
+            "median": 46.732768,
+            "min": 39.558844,
+            "max": 49.869427,
             "samples": [
-              55.817777,
-              58.607239,
-              60.858829
+              39.558844,
+              46.732768,
+              49.869427
             ]
           }
         },
@@ -294,19 +294,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638880,
-          "newPayloadMs": 43.97682,
-          "fcuMs": 1.171188,
-          "totalMs": 45.044103,
-          "newPayloadMgasS": 378.35568829215026,
-          "endToEndMgasS": 369.390861218837,
+          "newPayloadMs": 34.419949,
+          "fcuMs": 0.985147,
+          "totalMs": 35.038223,
+          "newPayloadMgasS": 483.4080375888994,
+          "endToEndMgasS": 474.8779639880709,
           "newPayloadMsSpread": {
-            "median": 43.97682,
-            "min": 41.401607,
-            "max": 47.601246,
+            "median": 34.419949,
+            "min": 24.503082,
+            "max": 38.90277,
             "samples": [
-              41.401607,
-              47.601246,
-              43.97682
+              24.503082,
+              34.419949,
+              38.90277
             ]
           }
         }
@@ -314,38 +314,38 @@
       "rpc": [
         {
           "name": "eth_chainId",
-          "rps": 41664,
-          "p50Us": 180,
-          "p95Us": 266,
-          "count": 83563
+          "rps": 48366,
+          "p50Us": 162,
+          "p95Us": 237,
+          "count": 99874
         },
         {
           "name": "eth_getBalance",
-          "rps": 41134,
-          "p50Us": 187,
-          "p95Us": 242,
-          "count": 80417
+          "rps": 44784,
+          "p50Us": 176,
+          "p95Us": 228,
+          "count": 89570
         },
         {
           "name": "eth_call_erc20_balanceOf",
-          "rps": 23370,
-          "p50Us": 335,
-          "p95Us": 430,
-          "count": 42599
+          "rps": 31953,
+          "p50Us": 232,
+          "p95Us": 358,
+          "count": 67918
         },
         {
           "name": "eth_getBlockByNumber",
-          "rps": 18045,
-          "p50Us": 388,
-          "p95Us": 629,
-          "count": 36087
+          "rps": 39195,
+          "p50Us": 204,
+          "p95Us": 326,
+          "count": 49394
         },
         {
           "name": "eth_getLogs_erc20",
-          "rps": 181,
-          "p50Us": 35310,
-          "p95Us": 74675,
-          "count": 428
+          "rps": 173,
+          "p50Us": 37574,
+          "p95Us": 75332,
+          "count": 422
         }
       ]
     },
@@ -361,19 +361,19 @@
           "category": "warmup",
           "txCount": 1,
           "gasUsed": 21000,
-          "newPayloadMs": 12.218132,
-          "fcuMs": 0.725659,
-          "totalMs": 12.816905,
-          "newPayloadMgasS": 1.7187570080270862,
-          "endToEndMgasS": 1.6384610793323349,
+          "newPayloadMs": 10.675646,
+          "fcuMs": 0.491399,
+          "totalMs": 11.167045,
+          "newPayloadMgasS": 1.9670940756184683,
+          "endToEndMgasS": 1.8805333013344174,
           "newPayloadMsSpread": {
-            "median": 12.218132,
-            "min": 11.960761,
-            "max": 12.303825,
+            "median": 10.675646,
+            "min": 10.174807,
+            "max": 10.892004,
             "samples": [
-              12.303825,
-              11.960761,
-              12.218132
+              10.675646,
+              10.892004,
+              10.174807
             ]
           }
         },
@@ -382,19 +382,19 @@
           "category": "evm_compute",
           "txCount": 10,
           "gasUsed": 25592000,
-          "newPayloadMs": 51.817185,
-          "fcuMs": 0.622566,
-          "totalMs": 52.500273,
-          "newPayloadMgasS": 493.8902026422315,
-          "endToEndMgasS": 487.464131853181,
+          "newPayloadMs": 39.865297,
+          "fcuMs": 0.407426,
+          "totalMs": 40.22726,
+          "newPayloadMgasS": 641.9618546928172,
+          "endToEndMgasS": 636.1855120134953,
           "newPayloadMsSpread": {
-            "median": 51.817185,
-            "min": 50.149098,
-            "max": 62.38078,
+            "median": 39.865297,
+            "min": 36.79712,
+            "max": 41.584602,
             "samples": [
-              50.149098,
-              51.817185,
-              62.38078
+              36.79712,
+              39.865297,
+              41.584602
             ]
           }
         },
@@ -403,19 +403,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739968,
-          "newPayloadMs": 11.489353,
-          "fcuMs": 0.850214,
-          "totalMs": 12.17353,
-          "newPayloadMgasS": 1456.9983183561337,
-          "endToEndMgasS": 1375.112066918963,
+          "newPayloadMs": 9.757521,
+          "fcuMs": 1.124163,
+          "totalMs": 10.333433000000001,
+          "newPayloadMgasS": 1715.5964101947613,
+          "endToEndMgasS": 1619.9812782450904,
           "newPayloadMsSpread": {
-            "median": 11.489353,
-            "min": 11.323316,
-            "max": 17.265105,
+            "median": 9.757521,
+            "min": 8.68986,
+            "max": 10.335833,
             "samples": [
-              11.489353,
-              17.265105,
-              11.323316
+              10.335833,
+              9.757521,
+              8.68986
             ]
           }
         },
@@ -424,19 +424,19 @@
           "category": "state_mpt",
           "txCount": 12,
           "gasUsed": 26852844,
-          "newPayloadMs": 7.642818,
-          "fcuMs": 0.597814,
-          "totalMs": 8.364256000000001,
-          "newPayloadMgasS": 3513.4742185408577,
-          "endToEndMgasS": 3210.428279574417,
+          "newPayloadMs": 6.001449,
+          "fcuMs": 0.421856,
+          "totalMs": 6.606392,
+          "newPayloadMgasS": 4474.393433985692,
+          "endToEndMgasS": 4064.6761500074476,
           "newPayloadMsSpread": {
-            "median": 7.642818,
-            "min": 5.908398,
-            "max": 7.831685,
+            "median": 6.001449,
+            "min": 5.322633,
+            "max": 6.429255,
             "samples": [
-              7.831685,
-              7.642818,
-              5.908398
+              6.429255,
+              6.001449,
+              5.322633
             ]
           }
         },
@@ -445,19 +445,19 @@
           "category": "sig_and_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 13.466002,
-          "fcuMs": 1.362905,
-          "totalMs": 15.114099,
-          "newPayloadMgasS": 1559.4829111119989,
-          "endToEndMgasS": 1389.4311529916536,
+          "newPayloadMs": 11.758517,
+          "fcuMs": 0.723397,
+          "totalMs": 13.152479999999999,
+          "newPayloadMgasS": 1785.9395024049377,
+          "endToEndMgasS": 1596.6570563118134,
           "newPayloadMsSpread": {
-            "median": 13.466002,
-            "min": 13.316436,
-            "max": 18.492085,
+            "median": 11.758517,
+            "min": 11.050731,
+            "max": 13.524575,
             "samples": [
-              13.316436,
-              13.466002,
-              18.492085
+              11.758517,
+              13.524575,
+              11.050731
             ]
           }
         },
@@ -466,19 +466,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12996710,
-          "newPayloadMs": 32.254308,
-          "fcuMs": 0.527171,
-          "totalMs": 32.781479000000004,
-          "newPayloadMgasS": 402.94493374342426,
-          "endToEndMgasS": 396.46502831675156,
+          "newPayloadMs": 30.241381,
+          "fcuMs": 0.378675,
+          "totalMs": 30.617785,
+          "newPayloadMgasS": 429.76575705983794,
+          "endToEndMgasS": 424.48237192860296,
           "newPayloadMsSpread": {
-            "median": 32.254308,
-            "min": 31.988858,
-            "max": 40.949918,
+            "median": 30.241381,
+            "min": 28.314978,
+            "max": 34.823736,
             "samples": [
-              40.949918,
-              32.254308,
-              31.988858
+              30.241381,
+              28.314978,
+              34.823736
             ]
           }
         },
@@ -487,19 +487,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 7990750,
-          "newPayloadMs": 24.84758,
-          "fcuMs": 0.525001,
-          "totalMs": 25.372581,
-          "newPayloadMgasS": 321.5906740213735,
-          "endToEndMgasS": 314.936426845972,
+          "newPayloadMs": 22.702553,
+          "fcuMs": 0.294761,
+          "totalMs": 22.997314000000003,
+          "newPayloadMgasS": 351.9758328501644,
+          "endToEndMgasS": 347.4644908531492,
           "newPayloadMsSpread": {
-            "median": 24.84758,
-            "min": 18.816217,
-            "max": 29.281448,
+            "median": 22.702553,
+            "min": 19.318595,
+            "max": 24.729261,
             "samples": [
-              29.281448,
-              24.84758,
-              18.816217
+              22.702553,
+              24.729261,
+              19.318595
             ]
           }
         },
@@ -508,19 +508,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12605900,
-          "newPayloadMs": 26.35091,
-          "fcuMs": 0.478379,
-          "totalMs": 26.805428,
-          "newPayloadMgasS": 478.3857559378405,
-          "endToEndMgasS": 470.27415492116,
+          "newPayloadMs": 23.464973,
+          "fcuMs": 0.321743,
+          "totalMs": 23.705543000000002,
+          "newPayloadMgasS": 537.2220117193401,
+          "endToEndMgasS": 531.7701433795463,
           "newPayloadMsSpread": {
-            "median": 26.35091,
-            "min": 24.183743,
-            "max": 28.58501,
+            "median": 23.464973,
+            "min": 21.800939,
+            "max": 24.126428,
             "samples": [
-              24.183743,
-              26.35091,
-              28.58501
+              21.800939,
+              23.464973,
+              24.126428
             ]
           }
         },
@@ -529,19 +529,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739980,
-          "newPayloadMs": 10.45734,
-          "fcuMs": 0.610685,
-          "totalMs": 11.060454,
-          "newPayloadMgasS": 1600.7875807805808,
-          "endToEndMgasS": 1513.498451329394,
+          "newPayloadMs": 7.938482,
+          "fcuMs": 0.362874,
+          "totalMs": 8.272764,
+          "newPayloadMgasS": 2108.7129756041522,
+          "endToEndMgasS": 2023.5050824609523,
           "newPayloadMsSpread": {
-            "median": 10.45734,
-            "min": 9.792184,
-            "max": 11.107127,
+            "median": 7.938482,
+            "min": 7.86847,
+            "max": 8.470473,
             "samples": [
-              10.45734,
-              11.107127,
-              9.792184
+              7.938482,
+              8.470473,
+              7.86847
             ]
           }
         },
@@ -550,19 +550,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 21.675272,
-          "fcuMs": 1.508851,
-          "totalMs": 23.223784,
-          "newPayloadMgasS": 968.8459734207718,
-          "endToEndMgasS": 904.2454063472171,
+          "newPayloadMs": 16.098072,
+          "fcuMs": 0.781939,
+          "totalMs": 17.599118999999998,
+          "newPayloadMgasS": 1304.5040424716701,
+          "endToEndMgasS": 1193.2415480570364,
           "newPayloadMsSpread": {
-            "median": 21.675272,
-            "min": 19.819178,
-            "max": 22.097039,
+            "median": 16.098072,
+            "min": 15.52436,
+            "max": 18.514885,
             "samples": [
-              22.097039,
-              21.675272,
-              19.819178
+              15.52436,
+              16.098072,
+              18.514885
             ]
           }
         },
@@ -571,19 +571,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638724,
-          "newPayloadMs": 12.700051,
-          "fcuMs": 1.182678,
-          "totalMs": 13.882729,
-          "newPayloadMgasS": 1310.1304868775724,
-          "endToEndMgasS": 1198.5196858629165,
+          "newPayloadMs": 10.353964,
+          "fcuMs": 0.673495,
+          "totalMs": 11.138933000000002,
+          "newPayloadMgasS": 1606.9907138946978,
+          "endToEndMgasS": 1493.744867663716,
           "newPayloadMsSpread": {
-            "median": 12.700051,
-            "min": 12.44039,
-            "max": 13.595697,
+            "median": 10.353964,
+            "min": 10.25327,
+            "max": 10.465438,
             "samples": [
-              13.595697,
-              12.44039,
-              12.700051
+              10.25327,
+              10.353964,
+              10.465438
             ]
           }
         },
@@ -592,19 +592,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 30.643313,
-          "fcuMs": 1.594714,
-          "totalMs": 32.238027,
-          "newPayloadMgasS": 685.3044904119865,
-          "endToEndMgasS": 651.4046284532238,
+          "newPayloadMs": 21.792279,
+          "fcuMs": 0.738058,
+          "totalMs": 23.074128,
+          "newPayloadMgasS": 963.6440502620216,
+          "endToEndMgasS": 910.1102325513666,
           "newPayloadMsSpread": {
-            "median": 30.643313,
-            "min": 27.775338,
-            "max": 42.786132,
+            "median": 21.792279,
+            "min": 20.055023,
+            "max": 24.615517,
             "samples": [
-              42.786132,
-              27.775338,
-              30.643313
+              20.055023,
+              21.792279,
+              24.615517
             ]
           }
         },
@@ -613,19 +613,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638880,
-          "newPayloadMs": 19.086569,
-          "fcuMs": 0.784982,
-          "totalMs": 22.894880999999998,
-          "newPayloadMgasS": 871.7585648840292,
-          "endToEndMgasS": 726.7511021350144,
+          "newPayloadMs": 12.136622,
+          "fcuMs": 0.716737,
+          "totalMs": 13.083117999999999,
+          "newPayloadMgasS": 1370.9646720479554,
+          "endToEndMgasS": 1271.7824604196035,
           "newPayloadMsSpread": {
-            "median": 19.086569,
-            "min": 18.64707,
-            "max": 23.575809,
+            "median": 12.136622,
+            "min": 12.015698,
+            "max": 14.739181,
             "samples": [
-              18.64707,
-              23.575809,
-              19.086569
+              12.136622,
+              14.739181,
+              12.015698
             ]
           }
         }
@@ -633,38 +633,38 @@
       "rpc": [
         {
           "name": "eth_chainId",
-          "rps": 55023,
-          "p50Us": 140,
-          "p95Us": 296,
-          "count": 130790
+          "rps": 86692,
+          "p50Us": 69,
+          "p95Us": 142,
+          "count": 171995
         },
         {
           "name": "eth_getBalance",
-          "rps": 50862,
-          "p50Us": 143,
-          "p95Us": 247,
-          "count": 101515
+          "rps": 58926,
+          "p50Us": 122,
+          "p95Us": 228,
+          "count": 125313
         },
         {
           "name": "eth_call_erc20_balanceOf",
-          "rps": 48414,
-          "p50Us": 162,
-          "p95Us": 242,
-          "count": 96835
+          "rps": 50339,
+          "p50Us": 154,
+          "p95Us": 237,
+          "count": 100369
         },
         {
           "name": "eth_getBlockByNumber",
-          "rps": 33959,
-          "p50Us": 236,
-          "p95Us": 306,
-          "count": 67913
+          "rps": 43099,
+          "p50Us": 175,
+          "p95Us": 273,
+          "count": 86849
         },
         {
           "name": "eth_getLogs_erc20",
-          "rps": 170,
-          "p50Us": 35950,
-          "p95Us": 72976,
-          "count": 347
+          "rps": 160,
+          "p50Us": 42764,
+          "p95Us": 85140,
+          "count": 326
         }
       ]
     },
@@ -673,26 +673,26 @@
       "client": "geth (docker)",
       "storage": "on-disk",
       "clientVersion": "Geth/v1.17.12-unstable-91bc0a94-20261205/linux-amd64/go1.27.4",
-      "finalDataBytes": 304758784,
+      "finalDataBytes": 304783360,
       "blocks": [
         {
           "name": "warmup",
           "category": "warmup",
           "txCount": 1,
           "gasUsed": 21000,
-          "newPayloadMs": 2.594965,
-          "fcuMs": 0.574353,
-          "totalMs": 3.176518,
-          "newPayloadMgasS": 8.092594697809027,
-          "endToEndMgasS": 6.611012435629202,
+          "newPayloadMs": 2.247655,
+          "fcuMs": 0.480468,
+          "totalMs": 2.597989,
+          "newPayloadMgasS": 9.343070889438104,
+          "endToEndMgasS": 8.083175101973103,
           "newPayloadMsSpread": {
-            "median": 2.594965,
-            "min": 2.168608,
-            "max": 2.775852,
+            "median": 2.247655,
+            "min": 1.934343,
+            "max": 2.404281,
             "samples": [
-              2.594965,
-              2.775852,
-              2.168608
+              2.404281,
+              2.247655,
+              1.934343
             ]
           }
         },
@@ -701,19 +701,19 @@
           "category": "evm_compute",
           "txCount": 10,
           "gasUsed": 25592000,
-          "newPayloadMs": 101.399741,
-          "fcuMs": 1.00073,
-          "totalMs": 102.518006,
-          "newPayloadMgasS": 252.38723242892698,
-          "endToEndMgasS": 249.63419596748693,
+          "newPayloadMs": 78.099603,
+          "fcuMs": 1.026009,
+          "totalMs": 79.101742,
+          "newPayloadMgasS": 327.6841240793503,
+          "endToEndMgasS": 323.53269792718345,
           "newPayloadMsSpread": {
-            "median": 101.399741,
-            "min": 97.960652,
-            "max": 109.318399,
+            "median": 78.099603,
+            "min": 77.621535,
+            "max": 88.710508,
             "samples": [
-              97.960652,
-              109.318399,
-              101.399741
+              78.099603,
+              77.621535,
+              88.710508
             ]
           }
         },
@@ -722,19 +722,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739968,
-          "newPayloadMs": 21.107209,
-          "fcuMs": 6.148218,
-          "totalMs": 26.586019,
-          "newPayloadMgasS": 793.0924453346721,
-          "endToEndMgasS": 629.6530518540591,
+          "newPayloadMs": 17.374261,
+          "fcuMs": 5.458918,
+          "totalMs": 23.171282,
+          "newPayloadMgasS": 963.4923753016026,
+          "endToEndMgasS": 722.4446191626341,
           "newPayloadMsSpread": {
-            "median": 21.107209,
-            "min": 18.861979,
-            "max": 21.682862,
+            "median": 17.374261,
+            "min": 16.857292,
+            "max": 22.965314,
             "samples": [
-              18.861979,
-              21.682862,
-              21.107209
+              17.374261,
+              16.857292,
+              22.965314
             ]
           }
         },
@@ -743,19 +743,19 @@
           "category": "state_mpt",
           "txCount": 12,
           "gasUsed": 26852844,
-          "newPayloadMs": 11.888548,
-          "fcuMs": 0.801693,
-          "totalMs": 12.474591,
-          "newPayloadMgasS": 2258.7151938150896,
-          "endToEndMgasS": 2152.6031594943674,
+          "newPayloadMs": 10.25289,
+          "fcuMs": 0.987657,
+          "totalMs": 11.240547000000001,
+          "newPayloadMgasS": 2619.0512138528743,
+          "endToEndMgasS": 2388.926802227685,
           "newPayloadMsSpread": {
-            "median": 11.888548,
-            "min": 10.545394,
-            "max": 13.91749,
+            "median": 10.25289,
+            "min": 9.247142,
+            "max": 11.763697,
             "samples": [
-              13.91749,
-              10.545394,
-              11.888548
+              11.763697,
+              9.247142,
+              10.25289
             ]
           }
         },
@@ -764,19 +764,19 @@
           "category": "sig_and_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 18.359109,
-          "fcuMs": 7.181239,
-          "totalMs": 25.214233999999998,
-          "newPayloadMgasS": 1143.846359864196,
-          "endToEndMgasS": 832.8628979964254,
+          "newPayloadMs": 19.770993,
+          "fcuMs": 4.008582,
+          "totalMs": 25.169909,
+          "newPayloadMgasS": 1062.1621281237617,
+          "endToEndMgasS": 834.3295957089078,
           "newPayloadMsSpread": {
-            "median": 18.359109,
-            "min": 17.016454,
-            "max": 19.064757,
+            "median": 19.770993,
+            "min": 19.064726,
+            "max": 21.25922,
             "samples": [
-              19.064757,
-              17.016454,
-              18.359109
+              19.770993,
+              19.064726,
+              21.25922
             ]
           }
         },
@@ -785,19 +785,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12996710,
-          "newPayloadMs": 97.805096,
-          "fcuMs": 0.671767,
-          "totalMs": 98.47686300000001,
-          "newPayloadMgasS": 132.88377120963102,
-          "endToEndMgasS": 131.97729501192578,
+          "newPayloadMs": 94.103693,
+          "fcuMs": 0.553181,
+          "totalMs": 94.62644300000001,
+          "newPayloadMgasS": 138.11052027469313,
+          "endToEndMgasS": 137.34754882416956,
           "newPayloadMsSpread": {
-            "median": 97.805096,
-            "min": 97.508874,
-            "max": 106.008217,
+            "median": 94.103693,
+            "min": 90.132041,
+            "max": 97.130087,
             "samples": [
-              106.008217,
-              97.805096,
-              97.508874
+              97.130087,
+              90.132041,
+              94.103693
             ]
           }
         },
@@ -806,19 +806,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 7990750,
-          "newPayloadMs": 136.574126,
-          "fcuMs": 0.719279,
-          "totalMs": 137.263363,
-          "newPayloadMgasS": 58.50852012774366,
-          "endToEndMgasS": 58.214732798000874,
+          "newPayloadMs": 125.716845,
+          "fcuMs": 0.489928,
+          "totalMs": 126.20677300000001,
+          "newPayloadMgasS": 63.56149010898261,
+          "endToEndMgasS": 63.31474777506592,
           "newPayloadMsSpread": {
-            "median": 136.574126,
-            "min": 130.374777,
-            "max": 165.814793,
+            "median": 125.716845,
+            "min": 125.311741,
+            "max": 133.17214,
             "samples": [
-              165.814793,
-              136.574126,
-              130.374777
+              125.716845,
+              133.17214,
+              125.311741
             ]
           }
         },
@@ -827,19 +827,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12605900,
-          "newPayloadMs": 20.395321,
-          "fcuMs": 0.647535,
-          "totalMs": 21.042856,
-          "newPayloadMgasS": 618.0780385854187,
-          "endToEndMgasS": 599.0584167852501,
+          "newPayloadMs": 21.53277,
+          "fcuMs": 0.503779,
+          "totalMs": 21.981008,
+          "newPayloadMgasS": 585.4286280864004,
+          "endToEndMgasS": 573.4905332821862,
           "newPayloadMsSpread": {
-            "median": 20.395321,
-            "min": 19.515095,
-            "max": 22.09316,
+            "median": 21.53277,
+            "min": 19.141958,
+            "max": 23.805796,
             "samples": [
-              20.395321,
-              22.09316,
-              19.515095
+              23.805796,
+              21.53277,
+              19.141958
             ]
           }
         },
@@ -848,19 +848,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739980,
-          "newPayloadMs": 16.420281,
-          "fcuMs": 4.838624,
-          "totalMs": 21.258905,
-          "newPayloadMgasS": 1019.4697642506849,
-          "endToEndMgasS": 787.4337836309068,
+          "newPayloadMs": 13.339078,
+          "fcuMs": 4.652607,
+          "totalMs": 17.991685,
+          "newPayloadMgasS": 1254.9578014312533,
+          "endToEndMgasS": 930.4286952556139,
           "newPayloadMsSpread": {
-            "median": 16.420281,
-            "min": 16.083817,
-            "max": 17.965353,
+            "median": 13.339078,
+            "min": 12.964904,
+            "max": 19.551754,
             "samples": [
-              16.420281,
-              17.965353,
-              16.083817
+              19.551754,
+              12.964904,
+              13.339078
             ]
           }
         },
@@ -869,19 +869,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 38.437686,
-          "fcuMs": 6.21146,
-          "totalMs": 44.664317,
-          "newPayloadMgasS": 546.3388196677604,
-          "endToEndMgasS": 470.17398698831556,
+          "newPayloadMs": 35.674368,
+          "fcuMs": 9.050454,
+          "totalMs": 44.737353,
+          "newPayloadMgasS": 588.6579406256054,
+          "endToEndMgasS": 469.40640408474775,
           "newPayloadMsSpread": {
-            "median": 38.437686,
-            "min": 38.041981,
-            "max": 39.798171,
+            "median": 35.674368,
+            "min": 32.723496,
+            "max": 38.601099,
             "samples": [
-              39.798171,
-              38.437686,
-              38.041981
+              38.601099,
+              35.674368,
+              32.723496
             ]
           }
         },
@@ -890,19 +890,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638724,
-          "newPayloadMs": 22.534237,
-          "fcuMs": 6.552283,
-          "totalMs": 28.993506,
-          "newPayloadMgasS": 738.375299771632,
-          "endToEndMgasS": 573.8776124556996,
+          "newPayloadMs": 21.136475,
+          "fcuMs": 5.915266,
+          "totalMs": 27.201526,
+          "newPayloadMgasS": 787.2042996762705,
+          "endToEndMgasS": 611.6834768755252,
           "newPayloadMsSpread": {
-            "median": 22.534237,
-            "min": 21.235855,
-            "max": 24.541367,
+            "median": 21.136475,
+            "min": 19.972141,
+            "max": 21.883464,
             "samples": [
-              24.541367,
-              22.534237,
-              21.235855
+              19.972141,
+              21.136475,
+              21.883464
             ]
           }
         },
@@ -911,19 +911,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 42.961099,
-          "fcuMs": 4.280642,
-          "totalMs": 47.509012000000006,
-          "newPayloadMgasS": 488.81431082570776,
-          "endToEndMgasS": 442.0214000661601,
+          "newPayloadMs": 35.136218,
+          "fcuMs": 3.981102,
+          "totalMs": 39.11732,
+          "newPayloadMgasS": 597.6738873830985,
+          "endToEndMgasS": 536.8465937850548,
           "newPayloadMsSpread": {
-            "median": 42.961099,
-            "min": 42.256241,
-            "max": 44.967799,
+            "median": 35.136218,
+            "min": 34.846877,
+            "max": 36.182357,
             "samples": [
-              44.967799,
-              42.256241,
-              42.961099
+              36.182357,
+              34.846877,
+              35.136218
             ]
           }
         },
@@ -932,19 +932,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638880,
-          "newPayloadMs": 24.568869,
-          "fcuMs": 4.581754,
-          "totalMs": 29.150623,
-          "newPayloadMgasS": 677.2342674788978,
-          "endToEndMgasS": 570.789859276764,
+          "newPayloadMs": 23.875719,
+          "fcuMs": 4.384987,
+          "totalMs": 28.517735000000002,
+          "newPayloadMgasS": 696.8954526563158,
+          "endToEndMgasS": 583.4572766736208,
           "newPayloadMsSpread": {
-            "median": 24.568869,
-            "min": 23.067469,
-            "max": 24.961235,
+            "median": 23.875719,
+            "min": 21.01322,
+            "max": 24.913938,
             "samples": [
-              24.568869,
-              23.067469,
-              24.961235
+              23.875719,
+              24.913938,
+              21.01322
             ]
           }
         }
@@ -952,38 +952,38 @@
       "rpc": [
         {
           "name": "eth_chainId",
-          "rps": 43933,
-          "p50Us": 162,
-          "p95Us": 303,
-          "count": 87834
+          "rps": 49460,
+          "p50Us": 146,
+          "p95Us": 263,
+          "count": 95554
         },
         {
           "name": "eth_getBalance",
-          "rps": 40822,
-          "p50Us": 174,
-          "p95Us": 344,
-          "count": 83229
+          "rps": 45390,
+          "p50Us": 163,
+          "p95Us": 294,
+          "count": 90782
         },
         {
           "name": "eth_call_erc20_balanceOf",
-          "rps": 31776,
-          "p50Us": 220,
-          "p95Us": 434,
-          "count": 65066
+          "rps": 36726,
+          "p50Us": 197,
+          "p95Us": 364,
+          "count": 73729
         },
         {
           "name": "eth_getBlockByNumber",
-          "rps": 12628,
-          "p50Us": 502,
-          "p95Us": 1349,
-          "count": 25258
+          "rps": 14380,
+          "p50Us": 435,
+          "p95Us": 1165,
+          "count": 30323
         },
         {
           "name": "eth_getLogs_erc20",
           "rps": 140,
-          "p50Us": 49346,
-          "p95Us": 109229,
-          "count": 286
+          "p50Us": 48173,
+          "p95Us": 109047,
+          "count": 285
         }
       ]
     },
@@ -992,26 +992,26 @@
       "client": "zevm-flat (FlatDB+LSM)",
       "storage": "on-disk",
       "clientVersion": "zevm/0.2.0",
-      "finalDataBytes": 17272832,
+      "finalDataBytes": 17268736,
       "blocks": [
         {
           "name": "warmup",
           "category": "warmup",
           "txCount": 1,
           "gasUsed": 21000,
-          "newPayloadMs": 1.120555,
-          "fcuMs": 0.678587,
-          "totalMs": 1.829524,
-          "newPayloadMgasS": 18.74071330724507,
-          "endToEndMgasS": 11.478395473358098,
+          "newPayloadMs": 0.918815,
+          "fcuMs": 0.562231,
+          "totalMs": 1.481046,
+          "newPayloadMgasS": 22.855525867557667,
+          "endToEndMgasS": 14.17916796642373,
           "newPayloadMsSpread": {
-            "median": 1.120555,
-            "min": 0.957209,
-            "max": 1.155846,
+            "median": 0.918815,
+            "min": 0.858552,
+            "max": 0.929975,
             "samples": [
-              1.155846,
-              1.120555,
-              0.957209
+              0.858552,
+              0.929975,
+              0.918815
             ]
           }
         },
@@ -1020,19 +1020,19 @@
           "category": "evm_compute",
           "txCount": 10,
           "gasUsed": 25592000,
-          "newPayloadMs": 65.408032,
-          "fcuMs": 0.945927,
-          "totalMs": 66.35244,
-          "newPayloadMgasS": 391.2669318654932,
-          "endToEndMgasS": 385.69794871145655,
+          "newPayloadMs": 60.37903,
+          "fcuMs": 0.545381,
+          "totalMs": 60.924411,
+          "newPayloadMgasS": 423.8557658180332,
+          "endToEndMgasS": 420.06150867835225,
           "newPayloadMsSpread": {
-            "median": 65.408032,
-            "min": 59.89772,
-            "max": 67.10085,
+            "median": 60.37903,
+            "min": 58.943525,
+            "max": 63.706986,
             "samples": [
-              65.408032,
-              67.10085,
-              59.89772
+              60.37903,
+              63.706986,
+              58.943525
             ]
           }
         },
@@ -1041,19 +1041,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739968,
-          "newPayloadMs": 16.277615,
-          "fcuMs": 3.743131,
-          "totalMs": 20.025796999999997,
-          "newPayloadMgasS": 1028.4042226087788,
-          "endToEndMgasS": 835.9201883450631,
+          "newPayloadMs": 16.174436,
+          "fcuMs": 2.787066,
+          "totalMs": 19.087336,
+          "newPayloadMgasS": 1034.9645576513456,
+          "endToEndMgasS": 877.0196113276363,
           "newPayloadMsSpread": {
-            "median": 16.277615,
-            "min": 16.13705,
-            "max": 16.623889,
+            "median": 16.174436,
+            "min": 13.779535,
+            "max": 16.332742,
             "samples": [
-              16.277615,
-              16.13705,
-              16.623889
+              16.174436,
+              13.779535,
+              16.332742
             ]
           }
         },
@@ -1062,19 +1062,19 @@
           "category": "state_mpt",
           "txCount": 12,
           "gasUsed": 26852844,
-          "newPayloadMs": 7.661658,
-          "fcuMs": 5.389807,
-          "totalMs": 12.972771999999999,
-          "newPayloadMgasS": 3504.8345932433945,
-          "endToEndMgasS": 2069.9387918017833,
+          "newPayloadMs": 6.653283,
+          "fcuMs": 4.443579,
+          "totalMs": 11.053550999999999,
+          "newPayloadMgasS": 4036.0291302804944,
+          "endToEndMgasS": 2429.340942109916,
           "newPayloadMsSpread": {
-            "median": 7.661658,
-            "min": 7.562014,
-            "max": 7.785973,
+            "median": 6.653283,
+            "min": 6.251888,
+            "max": 6.751037,
             "samples": [
-              7.785973,
-              7.661658,
-              7.562014
+              6.751037,
+              6.251888,
+              6.653283
             ]
           }
         },
@@ -1083,19 +1083,19 @@
           "category": "sig_and_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 20.789116,
-          "fcuMs": 3.112475,
-          "totalMs": 23.969354,
-          "newPayloadMgasS": 1010.1439618692782,
-          "endToEndMgasS": 876.1187306090936,
+          "newPayloadMs": 19.478172,
+          "fcuMs": 2.36248,
+          "totalMs": 21.861293,
+          "newPayloadMgasS": 1078.1299189677552,
+          "endToEndMgasS": 960.6019186513807,
           "newPayloadMsSpread": {
-            "median": 20.789116,
-            "min": 20.786946,
-            "max": 21.387591,
+            "median": 19.478172,
+            "min": 17.790718,
+            "max": 19.741062,
             "samples": [
-              21.387591,
-              20.786946,
-              20.789116
+              19.478172,
+              17.790718,
+              19.741062
             ]
           }
         },
@@ -1104,19 +1104,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12996710,
-          "newPayloadMs": 153.983887,
-          "fcuMs": 0.952968,
-          "totalMs": 154.94234600000001,
-          "newPayloadMgasS": 84.4030518595754,
-          "endToEndMgasS": 83.88094239905209,
+          "newPayloadMs": 142.378033,
+          "fcuMs": 0.551991,
+          "totalMs": 142.92574399999998,
+          "newPayloadMgasS": 91.28311247283492,
+          "endToEndMgasS": 90.93330310038479,
           "newPayloadMsSpread": {
-            "median": 153.983887,
-            "min": 152.441765,
-            "max": 156.143634,
+            "median": 142.378033,
+            "min": 142.339781,
+            "max": 145.098867,
             "samples": [
-              156.143634,
-              152.441765,
-              153.983887
+              142.339781,
+              145.098867,
+              142.378033
             ]
           }
         },
@@ -1125,19 +1125,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 7990750,
-          "newPayloadMs": 45.030212,
-          "fcuMs": 0.907667,
-          "totalMs": 45.979891,
-          "newPayloadMgasS": 177.45308416491577,
-          "endToEndMgasS": 173.78792829239197,
+          "newPayloadMs": 43.219596,
+          "fcuMs": 0.580892,
+          "totalMs": 43.937023,
+          "newPayloadMgasS": 184.88719792753267,
+          "endToEndMgasS": 181.86826176184036,
           "newPayloadMsSpread": {
-            "median": 45.030212,
-            "min": 44.995301,
-            "max": 45.409427,
+            "median": 43.219596,
+            "min": 42.600212,
+            "max": 43.754557,
             "samples": [
-              45.409427,
-              44.995301,
-              45.030212
+              42.600212,
+              43.754557,
+              43.219596
             ]
           }
         },
@@ -1146,19 +1146,19 @@
           "category": "precompile",
           "txCount": 10,
           "gasUsed": 12605900,
-          "newPayloadMs": 77.308701,
-          "fcuMs": 0.931517,
-          "totalMs": 78.243818,
-          "newPayloadMgasS": 163.05926547646945,
-          "endToEndMgasS": 161.1104918218587,
+          "newPayloadMs": 73.696527,
+          "fcuMs": 0.560011,
+          "totalMs": 74.256538,
+          "newPayloadMgasS": 171.05147980718277,
+          "endToEndMgasS": 169.76148282054302,
           "newPayloadMsSpread": {
-            "median": 77.308701,
-            "min": 77.27839,
-            "max": 77.78055,
+            "median": 73.696527,
+            "min": 73.639985,
+            "max": 75.474905,
             "samples": [
-              77.78055,
-              77.27839,
-              77.308701
+              73.639985,
+              75.474905,
+              73.696527
             ]
           }
         },
@@ -1167,19 +1167,19 @@
           "category": "defi_erc20",
           "txCount": 500,
           "gasUsed": 16739980,
-          "newPayloadMs": 16.001873,
-          "fcuMs": 3.792423,
-          "totalMs": 19.794296,
-          "newPayloadMgasS": 1046.1262878414295,
-          "endToEndMgasS": 845.6971644760694,
+          "newPayloadMs": 14.317106,
+          "fcuMs": 2.682422,
+          "totalMs": 16.999528,
+          "newPayloadMgasS": 1169.2293121249502,
+          "endToEndMgasS": 984.7320466780018,
           "newPayloadMsSpread": {
-            "median": 16.001873,
-            "min": 14.924671,
-            "max": 16.15903,
+            "median": 14.317106,
+            "min": 13.098799,
+            "max": 14.355477,
             "samples": [
-              16.15903,
-              14.924671,
-              16.001873
+              14.355477,
+              13.098799,
+              14.317106
             ]
           }
         },
@@ -1188,19 +1188,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 26.622361,
-          "fcuMs": 12.280634,
-          "totalMs": 38.808462,
-          "newPayloadMgasS": 788.810579196939,
-          "endToEndMgasS": 541.1190992315027,
+          "newPayloadMs": 24.025025,
+          "fcuMs": 8.9307,
+          "totalMs": 32.632722,
+          "newPayloadMgasS": 874.088580552986,
+          "endToEndMgasS": 643.5258450091904,
           "newPayloadMsSpread": {
-            "median": 26.622361,
-            "min": 26.527828,
-            "max": 27.665713,
+            "median": 24.025025,
+            "min": 23.605539,
+            "max": 25.886307,
             "samples": [
-              26.527828,
-              27.665713,
-              26.622361
+              23.605539,
+              24.025025,
+              25.886307
             ]
           }
         },
@@ -1209,19 +1209,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638724,
-          "newPayloadMs": 19.907891,
-          "fcuMs": 9.283104,
-          "totalMs": 29.542429,
-          "newPayloadMgasS": 835.7853677217743,
-          "endToEndMgasS": 563.2144872041497,
+          "newPayloadMs": 16.667975,
+          "fcuMs": 6.56382,
+          "totalMs": 23.250875999999998,
+          "newPayloadMgasS": 998.2450777613958,
+          "endToEndMgasS": 715.6170804059169,
           "newPayloadMsSpread": {
-            "median": 19.907891,
-            "min": 19.753505,
-            "max": 21.639351,
+            "median": 16.667975,
+            "min": 16.101974,
+            "max": 18.093689,
             "samples": [
-              19.907891,
-              19.753505,
-              21.639351
+              16.667975,
+              16.101974,
+              18.093689
             ]
           }
         },
@@ -1230,19 +1230,19 @@
           "category": "prestate_account_trie",
           "txCount": 1000,
           "gasUsed": 21000000,
-          "newPayloadMs": 32.858922,
-          "fcuMs": 12.684181,
-          "totalMs": 45.786172,
-          "newPayloadMgasS": 639.0958291328,
-          "endToEndMgasS": 458.65376122729805,
+          "newPayloadMs": 26.333343,
+          "fcuMs": 8.67177,
+          "totalMs": 35.005113,
+          "newPayloadMgasS": 797.4680616889393,
+          "endToEndMgasS": 599.9123613741798,
           "newPayloadMsSpread": {
-            "median": 32.858922,
-            "min": 31.324561,
-            "max": 33.521418,
+            "median": 26.333343,
+            "min": 24.765413,
+            "max": 26.991308,
             "samples": [
-              33.521418,
-              32.858922,
-              31.324561
+              26.991308,
+              26.333343,
+              24.765413
             ]
           }
         },
@@ -1251,19 +1251,19 @@
           "category": "prestate_storage_trie",
           "txCount": 500,
           "gasUsed": 16638880,
-          "newPayloadMs": 23.324039,
-          "fcuMs": 9.249482,
-          "totalMs": 32.697966,
-          "newPayloadMgasS": 713.3790163873418,
-          "endToEndMgasS": 508.8659031574013,
+          "newPayloadMs": 17.621241,
+          "fcuMs": 6.368223,
+          "totalMs": 24.028525000000002,
+          "newPayloadMgasS": 944.251315784172,
+          "endToEndMgasS": 692.463644772203,
           "newPayloadMsSpread": {
-            "median": 23.324039,
-            "min": 20.337859,
-            "max": 23.448484,
+            "median": 17.621241,
+            "min": 16.989748,
+            "max": 17.803378,
             "samples": [
-              23.448484,
-              23.324039,
-              20.337859
+              17.803378,
+              17.621241,
+              16.989748
             ]
           }
         }
@@ -1271,38 +1271,38 @@
       "rpc": [
         {
           "name": "eth_chainId",
-          "rps": 72995,
-          "p50Us": 96,
-          "p95Us": 199,
-          "count": 145472
+          "rps": 91273,
+          "p50Us": 74,
+          "p95Us": 148,
+          "count": 183734
         },
         {
           "name": "eth_getBalance",
-          "rps": 70840,
-          "p50Us": 96,
-          "p95Us": 195,
-          "count": 136955
+          "rps": 81622,
+          "p50Us": 83,
+          "p95Us": 161,
+          "count": 163194
         },
         {
           "name": "eth_call_erc20_balanceOf",
-          "rps": 34088,
-          "p50Us": 234,
-          "p95Us": 432,
-          "count": 69093
+          "rps": 38352,
+          "p50Us": 205,
+          "p95Us": 363,
+          "count": 76710
         },
         {
           "name": "eth_getBlockByNumber",
-          "rps": 28893,
-          "p50Us": 269,
-          "p95Us": 464,
-          "count": 57773
+          "rps": 28149,
+          "p50Us": 279,
+          "p95Us": 468,
+          "count": 54507
         },
         {
           "name": "eth_getLogs_erc20",
-          "rps": 176,
-          "p50Us": 38806,
-          "p95Us": 71393,
-          "count": 361
+          "rps": 179,
+          "p50Us": 37819,
+          "p95Us": 72024,
+          "count": 367
         }
       ]
     }
@@ -1313,184 +1313,184 @@
     "blocks": [
       {
         "name": "warmup",
-        "newPayloadMs": 0.9791,
-        "fcuMs": 0.657637,
+        "newPayloadMs": 0.931605,
+        "fcuMs": 0.499809,
         "stagesMs": {
-          "txDecode": 0.00151,
-          "sigRecovery": 0.075693,
+          "txDecode": 0.00239,
+          "sigRecovery": 0.141906,
           "evmExec": 0,
-          "receiptsRoot": 0.01003,
-          "stateRoot": 0.092584,
-          "persist": 0.075313,
-          "fcu": 0.657637
+          "receiptsRoot": 0.01461,
+          "stateRoot": 0.161406,
+          "persist": 0.126454,
+          "fcu": 0.499809
         }
       },
       {
         "name": "compute_keccak_alu",
-        "newPayloadMs": 60.624579,
-        "fcuMs": 0.884425,
+        "newPayloadMs": 62.452929,
+        "fcuMs": 0.558091,
         "stagesMs": {
-          "txDecode": 0.011853,
-          "sigRecovery": 0.413126,
-          "evmExec": 57.806937,
-          "receiptsRoot": 0.030331,
-          "stateRoot": 0.208288,
-          "persist": 0.112304,
-          "fcu": 0.884425
+          "txDecode": 0.01555,
+          "sigRecovery": 1.030299,
+          "evmExec": 80.26701,
+          "receiptsRoot": 0.021541,
+          "stateRoot": 0.171146,
+          "persist": 0.072703,
+          "fcu": 0.558091
         }
       },
       {
         "name": "erc20_500tx",
-        "newPayloadMs": 17.754835,
-        "fcuMs": 3.797973,
+        "newPayloadMs": 15.186138,
+        "fcuMs": 2.62967,
         "stagesMs": {
-          "txDecode": 0.497986,
-          "sigRecovery": 5.833875,
-          "evmExec": 1.646435,
-          "receiptsRoot": 0.822733,
-          "stateRoot": 0.628756,
-          "persist": 3.49492,
-          "fcu": 3.797973
+          "txDecode": 0.458161,
+          "sigRecovery": 3.605557,
+          "evmExec": 1.555236,
+          "receiptsRoot": 0.78716,
+          "stateRoot": 0.643004,
+          "persist": 2.845118,
+          "fcu": 2.62967
         }
       },
       {
         "name": "storage_cold_1200slots",
-        "newPayloadMs": 7.667528,
-        "fcuMs": 5.435879,
+        "newPayloadMs": 6.396763,
+        "fcuMs": 4.411008,
         "stagesMs": {
-          "txDecode": 0.014185,
-          "sigRecovery": 0.48424,
-          "evmExec": 2.928799,
-          "receiptsRoot": 0.01637,
-          "stateRoot": 1.071104,
-          "persist": 0.674188,
-          "fcu": 5.435879
+          "txDecode": 0.010631,
+          "sigRecovery": 0.458077,
+          "evmExec": 2.544667,
+          "receiptsRoot": 0.0134,
+          "stateRoot": 0.872352,
+          "persist": 0.549111,
+          "fcu": 4.411008
         }
       },
       {
         "name": "eth_transfers_1000tx",
-        "newPayloadMs": 22.259946,
-        "fcuMs": 3.172057,
+        "newPayloadMs": 16.854762,
+        "fcuMs": 2.280087,
         "stagesMs": {
-          "txDecode": 0.703326,
-          "sigRecovery": 6.562644,
+          "txDecode": 0.670631,
+          "sigRecovery": 5.180137,
           "evmExec": 0,
-          "receiptsRoot": 1.24567,
-          "stateRoot": 0.49975,
-          "persist": 4.486479,
-          "fcu": 3.172057
+          "receiptsRoot": 1.193585,
+          "stateRoot": 0.27191,
+          "persist": 3.720392,
+          "fcu": 2.280087
         }
       },
       {
         "name": "precompile_ecrecover_4k",
-        "newPayloadMs": 155.870353,
-        "fcuMs": 0.923586,
+        "newPayloadMs": 143.813548,
+        "fcuMs": 0.550561,
         "stagesMs": {
-          "txDecode": 0.02499,
-          "sigRecovery": 0.414167,
-          "evmExec": 154.277428,
-          "receiptsRoot": 0.032551,
-          "stateRoot": 0.225839,
-          "persist": 0.120364,
-          "fcu": 0.923586
+          "txDecode": 0.012703,
+          "sigRecovery": 0.381045,
+          "evmExec": 142.838682,
+          "receiptsRoot": 0.01418,
+          "stateRoot": 0.119515,
+          "persist": 0.086434,
+          "fcu": 0.550561
         }
       },
       {
         "name": "precompile_modexp256_5k",
-        "newPayloadMs": 45.021352,
-        "fcuMs": 0.900036,
+        "newPayloadMs": 43.655684,
+        "fcuMs": 0.555841,
         "stagesMs": {
-          "txDecode": 0.014534,
-          "sigRecovery": 0.409897,
-          "evmExec": 43.650885,
-          "receiptsRoot": 0.01914,
-          "stateRoot": 0.205189,
-          "persist": 0.107634,
-          "fcu": 0.900036
+          "txDecode": 0.013111,
+          "sigRecovery": 0.375994,
+          "evmExec": 42.723116,
+          "receiptsRoot": 0.01133,
+          "stateRoot": 0.102394,
+          "persist": 0.082773,
+          "fcu": 0.555841
         }
       },
       {
         "name": "precompile_bn254mul_2k",
-        "newPayloadMs": 77.344763,
-        "fcuMs": 0.960639,
+        "newPayloadMs": 75.383872,
+        "fcuMs": 0.613094,
         "stagesMs": {
-          "txDecode": 0.01647,
-          "sigRecovery": 0.408367,
-          "evmExec": 77.602624,
-          "receiptsRoot": 0.015071,
-          "stateRoot": 0.200508,
-          "persist": 0.114885,
-          "fcu": 0.960639
+          "txDecode": 0.013399,
+          "sigRecovery": 0.372995,
+          "evmExec": 74.443675,
+          "receiptsRoot": 0.01151,
+          "stateRoot": 0.120805,
+          "persist": 0.073483,
+          "fcu": 0.613094
         }
       },
       {
         "name": "erc20_500tx_warm",
-        "newPayloadMs": 15.285745,
-        "fcuMs": 3.816584,
+        "newPayloadMs": 13.270476,
+        "fcuMs": 2.643851,
         "stagesMs": {
-          "txDecode": 0.486283,
-          "sigRecovery": 2.828433,
-          "evmExec": 1.453322,
-          "receiptsRoot": 0.843814,
-          "stateRoot": 0.541652,
-          "persist": 3.493101,
-          "fcu": 3.816584
+          "txDecode": 0.452046,
+          "sigRecovery": 2.672742,
+          "evmExec": 1.34101,
+          "receiptsRoot": 0.742528,
+          "stateRoot": 0.338584,
+          "persist": 2.675232,
+          "fcu": 2.643851
         }
       },
       {
         "name": "prestate_accounts_1000tx",
-        "newPayloadMs": 26.687064,
-        "fcuMs": 12.634668,
+        "newPayloadMs": 23.904111,
+        "fcuMs": 8.473203,
         "stagesMs": {
-          "txDecode": 0.79172,
-          "sigRecovery": 5.289923,
+          "txDecode": 0.745264,
+          "sigRecovery": 5.173977,
           "evmExec": 0,
-          "receiptsRoot": 1.204138,
-          "stateRoot": 4.781283,
-          "persist": 4.99873,
-          "fcu": 12.634668
+          "receiptsRoot": 1.160564,
+          "stateRoot": 3.591127,
+          "persist": 3.849547,
+          "fcu": 8.473203
         }
       },
       {
         "name": "prestate_erc20_500tx",
-        "newPayloadMs": 21.327769,
-        "fcuMs": 9.310415,
+        "newPayloadMs": 18.143781,
+        "fcuMs": 6.199276,
         "stagesMs": {
-          "txDecode": 0.503445,
-          "sigRecovery": 3.804973,
-          "evmExec": 2.985705,
-          "receiptsRoot": 0.860615,
-          "stateRoot": 0.829763,
-          "persist": 4.107335,
-          "fcu": 9.310415
+          "txDecode": 0.453064,
+          "sigRecovery": 4.156698,
+          "evmExec": 2.535413,
+          "receiptsRoot": 0.766449,
+          "stateRoot": 0.722678,
+          "persist": 2.915732,
+          "fcu": 6.199276
         }
       },
       {
         "name": "cold_accounts_1000tx",
-        "newPayloadMs": 35.219627,
-        "fcuMs": 14.66107,
+        "newPayloadMs": 25.268892,
+        "fcuMs": 9.217652,
         "stagesMs": {
-          "txDecode": 0.790257,
-          "sigRecovery": 10.549264,
+          "txDecode": 0.672799,
+          "sigRecovery": 6.450886,
           "evmExec": 0,
-          "receiptsRoot": 1.293972,
-          "stateRoot": 6.002611,
-          "persist": 5.95703,
-          "fcu": 14.66107
+          "receiptsRoot": 1.148714,
+          "stateRoot": 4.222891,
+          "persist": 3.922849,
+          "fcu": 9.217652
         }
       },
       {
         "name": "cold_erc20_500tx",
-        "newPayloadMs": 22.165472,
-        "fcuMs": 9.315535,
+        "newPayloadMs": 16.839521,
+        "fcuMs": 6.498368,
         "stagesMs": {
-          "txDecode": 0.669782,
-          "sigRecovery": 5.364476,
-          "evmExec": 3.835912,
-          "receiptsRoot": 0.816283,
-          "stateRoot": 0.757201,
-          "persist": 3.533274,
-          "fcu": 9.315535
+          "txDecode": 0.456204,
+          "sigRecovery": 2.688882,
+          "evmExec": 2.829106,
+          "receiptsRoot": 0.765439,
+          "stateRoot": 0.728587,
+          "persist": 2.927571,
+          "fcu": 6.498368
         }
       }
     ]

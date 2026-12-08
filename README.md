@@ -41,10 +41,12 @@ All containerized clients run on Linux `--network host` (`host-loopback`) alongs
 
 | Client | Engine API Wall (Continuous) | Avg ms/blk | p50 / p99 ms | Engine API MGas/s | Peak `VmHWM` | Final Disk |
 |---|---:|---:|---:|---:|---:|---:|
-| **Reth v2.11.0** | **13.84 s** (14.39 s) | 13.84 ms | 12.04 / 41.18 ms | 1,076.0 MGas/s | 1,275.7 MiB | 134.9 MiB |
-| **Nethermind v2.3.0 (HalfPath)** | **14.27 s** (14.85 s) | 14.27 ms | 12.54 / 38.53 ms | 1,043.3 MGas/s | 2,949.0 MiB | 261.8 MiB |
-| **Geth v1.17.12** | **21.53 s** (22.07 s) | 21.53 ms | 19.93 / 70.14 ms | 691.6 MGas/s | **755.7 MiB** | 899.9 MiB |
-| **ZEVM `flat_lsm` v0.2.0** | **29.25 s** (29.26 s) | 29.25 ms | 23.50 / 59.72 ms | 509.2 MGas/s | 810.1 MiB | 447.6 MiB |
+| **Reth v2.11.0** | **11.48 s** (12.00 s) | 11.48 ms | 9.70 / 32.09 ms | 1,296.7 MGas/s | 1,361.9 MiB | 134.9 MiB |
+| **Nethermind v2.3.0 (HalfPath)** | **13.34 s** (13.87 s) | 13.34 ms | 10.51 / 40.56 ms | 1,116.2 MGas/s | 3,016.8 MiB | 265.2 MiB |
+| **Geth v1.17.12** | **19.96 s** (20.50 s) | 19.96 ms | 18.51 / 57.30 ms | 746.1 MGas/s | 751.5 MiB | 899.9 MiB |
+| **ZEVM `flat_lsm` (commit `77116d32`, binary `a95ed4f8…`)** | **25.13 s** (25.14 s) | 25.13 ms | 20.09 / 57.33 ms | 592.6 MGas/s | 666.3 MiB | 447.5 MiB |
+
+Measured `2026-12-07T23:53Z` on `nyc-01` (load average about 5). ZEVM is the slowest of the four clients on this workload and has the lowest peak memory. The earlier table for ZEVM binary `7f8b4639…` (`29.25 s`) was taken on a busier host and is superseded.
 
 ## Repository Layout
 

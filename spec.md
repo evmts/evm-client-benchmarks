@@ -1,6 +1,6 @@
 # `evm-client-benchmarks` — Full Ethereum Execution Client Benchmark Suite
 
-A modular, spec-driven, [Smithers](https://smithers.sh)-orchestrated benchmark suite for full Ethereum execution clients (`geth`, `reth`, `nethermind`, `besu`, `erigon`, `ethrex`, `reth-guillotine`, `reth-evm2`, plus [ZEVM](https://zevm.sh) on the upcoming watchlist), built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology).
+A modular, spec-driven, [Smithers](https://smithers.sh)-orchestrated benchmark suite for full Ethereum execution clients (`geth`, `reth`, `nethermind`, `besu`, `erigon`, `ethrex`, `reth-guillotine`, `reth-evm2`, and [ZEVM](https://zevm.sh), an active full client), built on [evmts/benchmark-methodology](https://github.com/evmts/benchmark-methodology).
 
 > **Status:** Ready for review. Do not run full-client sync/payload benchmarks until reviewed and approved. Run offline validation via `bun run verify:all` (`bun run verify`, `bun run verify:smt`, `bun run verify:formal`, `bun run test:fuzz:lean`).
 
