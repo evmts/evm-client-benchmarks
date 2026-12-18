@@ -116,6 +116,7 @@ evm-client-benchmarks/
     ├── schema-parity.test.ts              # Valid + adversarial tests covering every documented fairness dispute
     ├── stats-invariants.test.ts           # Property-based quantile, MGas/s, 1-nibble tamper & aggregation proofs
     ├── regressions.test.ts                # One failing-before test per audit finding in the gates and statistics
+    ├── dashboard-controls.test.ts         # Selection state while benchmark data loads
     ├── site-xss.test.ts                   # Dashboard HTML-escaping tests against a poisoned dataset
     ├── import-cross-client.test.ts        # Importer consensus accounting tests
     ├── flows-and-prompts.test.ts          # Flow exports, prompt interpolation & versions.json sync tests
@@ -170,7 +171,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
 | Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
 | Lean differential vectors | 6,000 | [`scripts/fuzz-lean-differential.ts`](./scripts/fuzz-lean-differential.ts) default (3 kinds x 2,000) |
-| Test files | 7 | [`tests/`](./tests/) |
+| Test files | 8 | [`tests/`](./tests/) |
 <!-- QUALITY_CLAIMS_END -->
 
 ### Measured results
@@ -179,7 +180,7 @@ Measured on 2026-12-06 in a 4-vCPU Cloudflare container (Bun 1.4.4, Lean 4.35.0,
 
 | Gate | Command | Result |
 |---|---|---|
-| Unit, regression, CLI, and dashboard tests | `bun test` | 66 pass, 0 fail, 3,840 `expect()` calls, 7 files |
+| Unit, regression, CLI, and dashboard tests | `bun test` | 67 pass, 0 fail, 8 files |
 | Lean 4 proofs | `bun run verify:formal` | 23 build jobs, 0 warnings; kernel audit: 0 `sorry`, 0 custom axioms, only `propext`, `Classical.choice`, `Quot.sound` |
 | SMT proofs | `bun run verify:smt` | 63 of 63 queries answered as expected (32 `unsat` theorems, 29 `sat` vacuity checks, 2 `sat` counterexamples); 18 pins, 0 drift |
 | SMT fail-closed check | `run_smt_suite.py --self-test` plus 5 manual mutations | mutated pin, edited pinned source, deleted pin file, edited proof file, and weakened manifest each exit 1 |

@@ -51,6 +51,7 @@
   function wireScrollSpy() {
     const links = [...document.querySelectorAll(".chapter-nav a")];
     const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    let previous;
     const onScroll = () => {
       updateProgress();
       const y = window.scrollY + 120;
@@ -58,8 +59,13 @@
       for (const sec of sections) {
         if (sec.offsetTop <= y) current = sec.id;
       }
+      if (current === previous) return;
+      previous = current;
       for (const a of links) {
-        a.classList.toggle("active", a.getAttribute("href") === `#${current}`);
+        const active = a.getAttribute("href") === `#${current}`;
+        a.classList.toggle("active", active);
+        if (active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -166,6 +172,7 @@
   }
 
   function renderWorkloads() {
+    if (!dataset) return;
     const byKey = Object.fromEntries(dataset.runs.map((r) => [r.key, r]));
     const keys = CLIENT_ORDER.filter((k) => byKey[k]);
     const blocks = byKey["zevm-flat"].blocks.filter((b) => b.name !== "warmup");
@@ -435,7 +442,7 @@
       .map((r) => {
         const pct = r.v > 0 ? Math.max(3, (r.v / maxV) * 100) : 2;
         return `
-        <div class="bar-row" style="grid-template-columns:112px 1fr 205px;margin-bottom:12px">
+        <div class="bar-row chain-row">
           <div class="bar-label ${r.key === best.key ? "winner" : ""}">${CLIENT_META[r.key].label}</div>
           <div class="bar-track" style="height:14px">
             <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${CLIENT_META[r.key].color}"></div>
@@ -556,37 +563,36 @@
       </div>`;
   }
 
-  function wireControls() {
-    const c1kPills = document.getElementById("chain1k-metric-pills");
-    if (c1kPills) {
-      c1kPills.addEventListener("click", (e) => {
-        const btn = e.target.closest(".pill");
-        if (!btn) return;
-        activeC1kMetric = btn.dataset.c1k;
-        for (const el of c1kPills.querySelectorAll(".pill")) {
-          el.classList.toggle("active", el === btn);
-        }
-        renderChain1000();
-      });
-    }
-
-    document.getElementById("category-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
-      if (!btn) return;
-      activeCat = btn.dataset.cat;
-      for (const el of document.querySelectorAll("#category-pills .pill")) {
-        el.classList.toggle("active", el === btn);
+  function wirePills(id, onSelect) {
+    const group = document.getElementById(id);
+    if (!group) return;
+    const pills = document.querySelectorAll(`#${id} .pill`);
+    const select = (button) => {
+      for (const pill of pills) {
+        pill.classList.toggle("active", pill === button);
+        pill.setAttribute("aria-pressed", String(pill === button));
       }
+    };
+    select(document.querySelector(`#${id} .pill.active`));
+    group.addEventListener("click", (event) => {
+      const button = event.target.closest(".pill");
+      if (!button) return;
+      select(button);
+      onSelect(button.dataset);
+    });
+  }
+
+  function wireControls() {
+    wirePills("chain1k-metric-pills", ({ c1k }) => {
+      activeC1kMetric = c1k;
+      renderChain1000();
+    });
+    wirePills("category-pills", ({ cat }) => {
+      activeCat = cat;
       renderWorkloads();
     });
-
-    document.getElementById("metric-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
-      if (!btn) return;
-      activeMetric = btn.dataset.metric;
-      for (const el of document.querySelectorAll("#metric-pills .pill")) {
-        el.classList.toggle("active", el === btn);
-      }
+    wirePills("metric-pills", ({ metric }) => {
+      activeMetric = metric;
       renderWorkloads();
     });
   }
