@@ -158,3 +158,11 @@ describe("import-cross-client consensus accounting", () => {
     }
   });
 });
+
+test("zevm-flat consensus is the reference when geth has no consensus evidence", () => {
+  const res = runImport(makeInput({ geth: undefined }));
+  expect(res.exitCode, res.stderr).toBe(0);
+  expect(res.out.consensus.clientsVerified).toBe(3);
+  expect(res.out.consensus.clientsTotal).toBe(4);
+  expect(res.out.consensus.headStateRoot).toBe(HEAD_ROOT);
+});
