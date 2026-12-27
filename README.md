@@ -161,7 +161,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Artifact | Count | Where |
 |---|---:|---|
 | Lean modules | 8 | [`formal/StateRootParityFormal/`](./formal/spec.md) |
-| Lean theorems | 110 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
+| Lean theorems | 111 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
 | SMT-LIB2 theorems | 32 | [`verify/smt/proofs/`](./verify/smt/spec.md) |
 | SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
 | SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |

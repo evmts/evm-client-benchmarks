@@ -39,6 +39,17 @@ theorem checkMultiConfig_iff (m : Nat) (roles : List ConfigRole) :
   · rintro ⟨h, hd, ht⟩
     exact ⟨h, ⟨_, hd, rfl⟩, ⟨_, ht, rfl⟩⟩
 
+/-- Appending more roles preserves the minimum count and both required roles.
+    This concerns configuration coverage alone, independent of result validity. -/
+theorem checkMultiConfig_append {m : Nat} {roles extra : List ConfigRole}
+    (h : checkMultiConfig m roles = true) :
+    checkMultiConfig m (roles ++ extra) = true := by
+  have ⟨hlen, hd, ht⟩ := (checkMultiConfig_iff m roles).mp h
+  apply (checkMultiConfig_iff m (roles ++ extra)).mpr
+  refine ⟨?_, List.mem_append.mpr (Or.inl hd), List.mem_append.mpr (Or.inl ht)⟩
+  rw [List.length_append]
+  exact Nat.le_trans hlen (Nat.le_add_right _ _)
+
 /-- **Theorem 32**: whatever `minConfigs` a registry entry declares, an accepted client
 ran at least two configurations, because one config cannot be both `default` and `tuned`. -/
 theorem multiConfig_at_least_two {m : Nat} {roles : List ConfigRole}
