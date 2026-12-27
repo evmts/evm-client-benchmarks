@@ -32,7 +32,7 @@ Machine-checked Lean 4 specification and proofs (Lean 4 `v4.35.0`, zero external
 8. **`tsSuiteCheck_eq_checkSuiteParity`**: the audited TypeScript gate (local validity, identical block windows, consensus map) returns exactly the verdict of the all-pairs specification, for every suite.
 9. **`cmCheck_blind_to_subwindow`**: the consensus map alone accepts any sub-window of a valid trace, so the window gate is necessary. This is the defect the differential oracle found in the pre-audit source.
 10. **`quantileScaled_mono`, `sorted_quantile_chain`, `sorted_iqr_nonneg`**: quantiles are monotone in `q`; every sorted sample satisfies `min <= p50 <= p95 <= p99 <= max` and `q1 <= q3`.
-11. **`checkMultiConfig_iff`, `checkMultiConfig_append`, `multiConfig_at_least_two`, `rankBefore_trans`, `rankBefore_total`**: the multi-config gate and the ranking order.
+11. **`checkMultiConfig_iff`, `checkMultiConfig_append`, `checkMultiConfig_perm`, `multiConfig_at_least_two`, `rankBefore_trans`, `rankBefore_total`**: the multi-config gate and the ranking order.
 12. **`minConfigs_ge_two`, `rethGuillotine_minConfigs`, `registry_gate`, `guillotine_gate`**: the shipped registry meets the multi-configuration fairness invariant.
 
 ## Differential Oracle

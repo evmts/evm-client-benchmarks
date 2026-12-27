@@ -22,13 +22,28 @@ if (!inPath) {
 }
 
 const raw = JSON.parse(readFileSync(resolve(inPath), "utf8"));
-const primary = (raw.clients || []).filter((c: any) => ["zevm-flat", "nethermind", "reth", "geth"].includes(c.key));
+const primary = (Array.isArray(raw?.clients) ? raw.clients : []).filter((c: any) =>
+  ["zevm-flat", "nethermind", "reth", "geth"].includes(c?.key)
+);
 if (primary.length === 0) {
   throw new Error("No primary clients (zevm-flat, nethermind, reth, geth) found in input JSON.");
 }
 
 // Enforce 100% 0-diff canonical parity across all clients
-const ref = raw.chain || primary[0].consensus;
+for (const c of primary) {
+  if (!c.consensus || typeof c.consensus !== "object") {
+    throw new Error(`Missing consensus for ${c.key}`);
+  }
+}
+const ref = raw.chain ?? primary[0].consensus;
+for (const field of ["genesisHash", "headHash", "headStateRoot"]) {
+  if (typeof ref[field] !== "string" || !/^0x[0-9a-f]{64}$/i.test(ref[field])) {
+    throw new Error(`Missing or invalid reference ${field}`);
+  }
+}
+if (!Number.isSafeInteger(ref.headBlockNumber) || ref.headBlockNumber < 1) {
+  throw new Error("Expected a positive reference headBlockNumber");
+}
 for (const c of primary) {
   if (c.consensus.genesisHash !== ref.genesisHash) {
     throw new Error(`Genesis hash mismatch for ${c.key}: ${c.consensus.genesisHash} !== ${ref.genesisHash}`);
@@ -38,6 +53,9 @@ for (const c of primary) {
   }
   if (c.consensus.headStateRoot !== ref.headStateRoot) {
     throw new Error(`Head stateRoot mismatch for ${c.key}: ${c.consensus.headStateRoot} !== ${ref.headStateRoot}`);
+  }
+  if (c.consensus.headBlockNumber !== undefined && c.consensus.headBlockNumber !== ref.headBlockNumber) {
+    throw new Error(`Consensus height mismatch for ${c.key}: ${c.consensus.headBlockNumber} !== ${ref.headBlockNumber}`);
   }
   if (c.blocksExecuted !== ref.headBlockNumber) {
     throw new Error(`Block count mismatch for ${c.key}: ${c.blocksExecuted} !== ${ref.headBlockNumber}`);
@@ -52,7 +70,7 @@ const out = {
   timestamp: raw.timestamp,
   host: raw.host,
   config: raw.config,
-  chain: raw.chain,
+  chain: ref,
   clients: primary,
   mainnet,
 };
@@ -60,4 +78,4 @@ const out = {
 const absOut = resolve(outPath);
 mkdirSync(dirname(absOut), { recursive: true });
 writeFileSync(absOut, `${JSON.stringify(out, null, 2)}\n`, "utf8");
-console.log(`import-chain-1000 OK: wrote ${outPath} (${primary.length} clients, ${raw.chain.headBlockNumber} blocks, 0-diff verified).`);
+console.log(`import-chain-1000 OK: wrote ${outPath} (${primary.length} clients, ${ref.headBlockNumber} blocks, 0-diff verified).`);

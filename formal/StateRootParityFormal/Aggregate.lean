@@ -50,6 +50,12 @@ theorem checkMultiConfig_append {m : Nat} {roles extra : List ConfigRole}
   rw [List.length_append]
   exact Nat.le_trans hlen (Nat.le_add_right _ _)
 
+/-- Reordering client configurations preserves the role coverage gate. -/
+theorem checkMultiConfig_perm {m : Nat} {xs ys : List ConfigRole} (h : xs.Perm ys) :
+    checkMultiConfig m xs = checkMultiConfig m ys := by
+  apply Bool.eq_iff_iff.mpr
+  rw [checkMultiConfig_iff, checkMultiConfig_iff, h.length_eq, h.mem_iff, h.mem_iff]
+
 /-- **Theorem 32**: whatever `minConfigs` a registry entry declares, an accepted client
 ran at least two configurations, because one config cannot be both `default` and `tuned`. -/
 theorem multiConfig_at_least_two {m : Nat} {roles : List ConfigRole}
