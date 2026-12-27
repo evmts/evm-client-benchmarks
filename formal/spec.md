@@ -34,6 +34,8 @@ Machine-checked Lean 4 specification and proofs (Lean 4 `v4.35.0`, zero external
 10. **`quantileScaled_mono`, `sorted_quantile_chain`, `sorted_iqr_nonneg`**: quantiles are monotone in `q`; every sorted sample satisfies `min <= p50 <= p95 <= p99 <= max` and `q1 <= q3`.
 11. **`checkMultiConfig_iff`, `checkMultiConfig_append`, `checkMultiConfig_perm`, `multiConfig_at_least_two`, `rankBefore_trans`, `rankBefore_total`**: the multi-config gate and the ranking order.
 12. **`minConfigs_ge_two`, `rethGuillotine_minConfigs`, `registry_gate`, `guillotine_gate`**: the shipped registry meets the multi-configuration fairness invariant.
+13. `checkMultiConfig_relax`, `checkMultiConfig_merge` and `checkMultiConfig_threshold` cover changes to the minimum row count and combining separate role lists.
+14. `rank_tie_iff`, `rank_equal_rate`, `rank_improve` and `rank_shift` cover tied keys, throughput improvements and common offsets.
 
 ## Differential Oracle
 

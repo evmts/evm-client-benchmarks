@@ -23,7 +23,9 @@ import {
   aggregateResults,
   compareLatencyRuns,
   detectLatencyOutliers,
+  geometricMean,
   percentile,
+  percentileFromSorted,
   summarizeBlockTrace,
   validateSuiteParity,
   type BlockExecutionSample,
@@ -187,6 +189,11 @@ const latencies = trace.map((s) => s.latencyMs);
 const baselineRun = Array.from({ length: 500 }, () => 20 + rng() * 10);
 const candidateRun = Array.from({ length: 500 }, () => 18 + rng() * 10);
 const quantileSample = Array.from({ length: 10_000 }, () => rng() * 1000);
+// Keep setup outside the timed calls and independent of the existing random stream.
+const ordered = [...quantileSample].sort((a, b) => a - b);
+const ratios = Array.from({ length: 4096 }, (_, i) => i % 2 === 0 ? 4 : 0.25);
+const tied = Array.from({ length: 512 }, (_, i) => 10 + (i % 8));
+const reversedTies = [...tied].reverse();
 
 // ---------------------------------------------------------------------------
 // Benchmarks: each returns a result and states the invariant that result must satisfy
@@ -254,6 +261,26 @@ const BENCHES: readonly Bench[] = [
     name: "percentile p99 (sort + interpolate, 10000 samples)",
     run: () => percentile(quantileSample, 0.99),
     verify: (r) => (r >= percentile(quantileSample, 0.95) && r <= Math.max(...quantileSample) ? null : "p99 outside [p95, max]"),
+  },
+  {
+    name: "percentileFromSorted (101-point latency curve from one sorted run)",
+    run: () => Array.from({ length: 101 }, (_, i) => percentileFromSorted(ordered, i / 100)),
+    verify: (curve: number[]) =>
+      curve.length === 101 && curve[0] === ordered[0] && curve[100] === ordered.at(-1) &&
+      curve[50] === percentile(quantileSample, 0.5) && curve.every((v, i) => i === 0 || v >= curve[i - 1]!)
+        ? null : "invalid percentile curve",
+  },
+  {
+    name: "geometricMean (4096 reciprocal speedup ratios)",
+    run: () => geometricMean(ratios),
+    verify: (r) => Math.abs(r - 1) < 1e-12 ? null : "reciprocal speedups did not cancel",
+  },
+  {
+    name: "compareLatencyRuns (512 vs 512, eight repeated clock ticks)",
+    run: () => compareLatencyRuns(tied, reversedTies),
+    verify: (r) =>
+      r.u1 === 131072 && r.u2 === r.u1 && r.cliffsDelta === 0 && r.pValueTwoSided === 1 &&
+      r.verdict === "no_significant_change" ? null : "equal tied multisets changed rank statistics",
   },
 ];
 

@@ -161,7 +161,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Artifact | Count | Where |
 |---|---:|---|
 | Lean modules | 8 | [`formal/StateRootParityFormal/`](./formal/spec.md) |
-| Lean theorems | 112 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
+| Lean theorems | 119 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
 | SMT-LIB2 theorems | 32 | [`verify/smt/proofs/`](./verify/smt/spec.md) |
 | SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
 | SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |
@@ -171,7 +171,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
 | Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
 | Lean differential vectors | 6,000 | [`scripts/fuzz-lean-differential.ts`](./scripts/fuzz-lean-differential.ts) default (3 kinds x 2,000) |
-| Test files | 9 | [`tests/`](./tests/) |
+| Test files | 14 | [`tests/`](./tests/) |
 <!-- QUALITY_CLAIMS_END -->
 
 ### Measured results

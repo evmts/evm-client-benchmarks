@@ -158,4 +158,65 @@ theorem rankBefore_total {a b : RankKey} (hne : a.client ≠ b.client ∨ a.conf
   rw [rankBefore_iff, rankBefore_iff]
   omega
 
+/-- A fair matrix remains fair if a downstream report asks for fewer rows. -/
+theorem checkMultiConfig_relax {m n : Nat} {roles : List ConfigRole} (h : n ≤ m)
+    (ok : checkMultiConfig m roles = true) : checkMultiConfig n roles = true := by
+  obtain ⟨count, both⟩ := (checkMultiConfig_iff _ _).mp ok
+  exact (checkMultiConfig_iff _ _).mpr ⟨Nat.le_trans h count, both⟩
+
+/-- Combining separately collected default and tuned results meets the
+    two-row fairness rule. Neither side needs to be a complete report. -/
+theorem checkMultiConfig_merge (xs ys : List ConfigRole)
+    (base : ConfigRole.default ∈ xs) (tuned : ConfigRole.tuned ∈ ys) :
+    checkMultiConfig 2 (xs ++ ys) = true := by
+  apply (checkMultiConfig_iff _ _).mpr
+  have x := List.length_pos_of_mem base
+  have y := List.length_pos_of_mem tuned
+  refine ⟨?_, List.mem_append_left _ base, List.mem_append_right _ tuned⟩
+  rw [List.length_append]
+  omega
+
+/-- Adding just one extra candidate separates the two and three row policies. -/
+theorem checkMultiConfig_threshold (roles : List ConfigRole) (m : Nat)
+    (ok : checkMultiConfig m roles = true) :
+    checkMultiConfig (m+1) roles = false ↔ roles.length = m := by
+  obtain ⟨count, base, tuned⟩ := (checkMultiConfig_iff _ _).mp ok
+  rw [← Bool.not_eq_true, checkMultiConfig_iff]
+  simp only [base, tuned, and_true]
+  omega
+
+/-- Neither row precedes the other exactly when the complete ranking keys coincide. -/
+theorem rank_tie_iff (a b : RankKey) :
+    rankBefore a b = false ∧ rankBefore b a = false ↔ a = b := by
+  constructor
+  · intro h
+    rw [← Bool.not_eq_true, ← Bool.not_eq_true, rankBefore_iff, rankBefore_iff] at h
+    cases a
+    cases b
+    simp only [RankKey.mk.injEq]
+    simp only at h
+    omega
+  · rintro rfl
+    simp [rankBefore_irrefl]
+
+theorem rank_equal_rate (a b : RankKey) (rates : a.mgas = b.mgas) :
+    rankBefore a b = true ↔ a.client < b.client ∨ (a.client = b.client ∧ a.config < b.config) := by
+  rw [rankBefore_iff]
+  omega
+
+/-- Improving only throughput cannot cost an existing lead. -/
+theorem rank_improve (a b : RankKey) (rate : Nat) (improved : a.mgas ≤ rate)
+    (lead : rankBefore a b = true) : rankBefore {a with mgas := rate} b = true := by
+  rw [rankBefore_iff] at lead ⊢
+  simp only
+  omega
+
+/-- A common additive correction to all rates preserves deterministic ordering. -/
+theorem rank_shift (a b : RankKey) (delta : Nat) :
+    rankBefore {a with mgas := a.mgas + delta} {b with mgas := b.mgas + delta} = true ↔
+    rankBefore a b = true := by
+  rw [rankBefore_iff, rankBefore_iff]
+  simp only
+  omega
+
 end StateRootParityFormal
