@@ -84,13 +84,19 @@ export function computeChangelogDeltas(
   previous: readonly AggregatedConfigRow[],
   current: readonly AggregatedConfigRow[],
 ): ChangelogDelta[] {
-  const prevMap = new Map<string, AggregatedConfigRow>();
+  // The two IDs are independent strings. Either can contain a colon.
+  const prevMap = new Map<string, Map<string, AggregatedConfigRow>>();
   for (const row of previous) {
-    prevMap.set(`${row.clientId}:${row.configId}`, row);
+    let configs = prevMap.get(row.clientId);
+    if (!configs) {
+      configs = new Map();
+      prevMap.set(row.clientId, configs);
+    }
+    configs.set(row.configId, row);
   }
   const deltas: ChangelogDelta[] = [];
   for (const row of current) {
-    const prev = prevMap.get(`${row.clientId}:${row.configId}`);
+    const prev = prevMap.get(row.clientId)?.get(row.configId);
     if (!prev) continue;
     // Previous rows come from an older site-data.json and are not re-validated here:
     // a zero, negative, or non-finite baseline would emit Infinity/NaN percentages,
