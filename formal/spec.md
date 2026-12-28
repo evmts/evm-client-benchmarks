@@ -16,9 +16,10 @@ Machine-checked Lean 4 specification and proofs (Lean 4 `v4.35.0`, zero external
 | [`StateRootParityFormal/Quantile.lean`](./StateRootParityFormal/Quantile.lean) | Exact linear-interpolation quantiles: bounds, monotonicity, `min <= p50 <= p95 <= p99 <= max` | `percentileFromSorted`, `validateEngineRegime` |
 | [`StateRootParityFormal/Aggregate.lean`](./StateRootParityFormal/Aggregate.lean) | Multi-config gate; ranking comparator is a strict total order | `validateClientResult`, `aggregateResults` |
 | [`StateRootParityFormal/Manifest.lean`](./StateRootParityFormal/Manifest.lean) | Client registry: every client `>= 2` configs, `reth-guillotine` `>= 3`, `geth` registered | `CLIENT_TARGETS`, `clients/versions.json` |
-| [`StateRootParityFormal/NonVacuity.lean`](./StateRootParityFormal/NonVacuity.lean) | Concrete witnesses for every hypothesis set and both verdicts of every gate | all of the above |
+| [`StateRootParityFormal/NonVacuity.lean`](./StateRootParityFormal/NonVacuity.lean) | Concrete witnesses for the rejection theorems and both verdicts of each top-level check | all of the above |
 | [`Main.lean`](./Main.lean) | `parity_oracle` executable of the verified definitions | driven by `scripts/fuzz-lean-differential.ts` |
 | [`Audit.lean`](./Audit.lean) | Kernel audit: 0 `sorry`, 0 custom axioms, standard axioms only | CI |
+| [`OracleTest.lean`](./OracleTest.lean) | Regression tests for the oracle's record protocol and exit codes | `Main.lean` |
 
 ## Key Theorems
 
@@ -40,6 +41,8 @@ Machine-checked Lean 4 specification and proofs (Lean 4 `v4.35.0`, zero external
 ## Differential Oracle
 
 `lake build` also builds `.lake/build/bin/parity_oracle` from [`Main.lean`](./Main.lean). It evaluates the same definitions the theorems are about (`checkSuiteParity`, `tsSuiteCheck`, `quantileScaled`, `checkSortedLE`, `checkMultiConfig`) on a vector file. [`../scripts/fuzz-lean-differential.ts`](../scripts/fuzz-lean-differential.ts) generates the vectors and requires the TypeScript implementation to agree on every one.
+
+The oracle exits 2 on malformed or out-of-place records, including a suite left open at end of file and a quantile query with a zero denominator, `num > den`, or no samples. After `lake build`, run its regression tests from `formal/` with `lake env lean --run OracleTest.lean`.
 
 ## Invariants
 

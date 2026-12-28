@@ -8,8 +8,9 @@ import StateRootParityFormal.Manifest
 
 Every rejection theorem in this library has hypotheses. This module exhibits
 concrete objects that satisfy them, so none of the theorems holds only because
-its hypotheses are contradictory, and exhibits both verdicts of every
-executable gate.
+its hypotheses are contradictory. It also exhibits both verdicts of
+`checkSuiteParity`, `tsSuiteCheck`, `cmCheck`, `checkSortedLE`,
+`checkMultiConfig`, and `rankBefore`.
 -/
 
 namespace StateRootParityFormal
@@ -150,5 +151,42 @@ theorem rank_examples :
     rankBefore ⟨200, 0, 0⟩ ⟨300, 1, 0⟩ = false ∧
     rankBefore ⟨200, 0, 0⟩ ⟨200, 0, 1⟩ = true := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
+
+/-- **Witness 13**: a concrete block renumbering is rejected. -/
+theorem exists_rejected_blockNumber_shift :
+    checkSuiteParity
+      [[witnessBlock 1], tamperAt [witnessBlock 1] 0
+        (fun b => { b with blockNumber := b.blockNumber + 1 })] = false :=
+  blockNumber_shift_rejected (base := [witnessBlock 1]) (cand := [witnessBlock 1])
+    (windowParityEquiv_refl _) (k := 0) (Nat.zero_lt_succ 0) (delta := 1) (by decide)
+    _ List.mem_cons_self (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 14**: a concrete suite with an empty trace is rejected. -/
+theorem exists_rejected_empty_trace :
+    checkSuiteParity [[witnessBlock 1], []] = false :=
+  empty_trace_rejected (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **Witness 15**: the consensus map fold rejects two payloads for one block number. -/
+theorem cmCheck_rejects_conflicting_payload :
+    cmCheck [witnessBlock 1, { witnessBlock 1 with gasUsed := 21001 }] = false := by
+  cases h : cmCheck [witnessBlock 1, { witnessBlock 1 with gasUsed := 21001 }] with
+  | false => rfl
+  | true =>
+    have hpa := (cmCheck_iff _).mp h
+    have hp := hpa (witnessBlock 1) List.mem_cons_self { witnessBlock 1 with gasUsed := 21001 }
+      (List.mem_cons_of_mem _ List.mem_cons_self) rfl
+    have hg := congrArg Payload.gasUsed hp
+    have hne : (21000 : Nat) ≠ 21001 := by decide
+    exact False.elim (hne hg)
+
+/-- **Witness 16**: both verdicts of the sortedness check. -/
+theorem checkSortedLE_examples :
+    checkSortedLE [1, 2] = true ∧ checkSortedLE [2, 1] = false := by
+  refine ⟨?_, ?_⟩ <;> decide
+
+/-- **Witness 17**: a client with only default configurations is rejected. -/
+theorem exists_rejected_all_default :
+    checkMultiConfig 2 [ConfigRole.default, ConfigRole.default] = false := by
+  decide
 
 end StateRootParityFormal

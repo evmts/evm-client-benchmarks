@@ -16,6 +16,11 @@ E                                   end suite   -> "P <spec> <tsModel>"
 Q <num> <den> <v0> <v1> ...         quantile    -> "Q <sorted> <scaled> <den>"
 M <minConfigs> <roles: D/T chars>   multiconfig -> "M <verdict>"
 ```
+
+Exit code 0 means every record was evaluated. A malformed or out-of-place record
+(`T` or `E` outside a suite, `B` outside a trace, `S` or end of file inside a suite)
+prints a diagnostic to stderr and exits 2. `Q` requires `0 < den`, `num <= den`, and
+at least one sample.
 -/
 
 open StateRootParityFormal
@@ -96,6 +101,8 @@ def bit (b : Bool) : String := if b then "1" else "0"
 
 /-- Suite under construction: finished traces (reversed) and the open trace (reversed). -/
 structure Builder where
+  /-- Whether an `S` record is still waiting for its `E`. -/
+  active : Bool
   done : List ClientTrace
   open? : Option ClientTrace
 
@@ -111,26 +118,37 @@ def fail (lineNo : Nat) (msg : String) : IO UInt32 := do
 partial def loop (h : IO.FS.Handle) (s : Builder) (lineNo : Nat) : IO UInt32 := do
   let line ← h.getLine
   if line.isEmpty then
-    pure 0
+    if s.active then fail lineNo "unterminated suite at end of file"
+    else pure 0
   else
     let cs := line.toList.filter (fun c => c != '\n' && c != '\r')
     match splitOn ' ' cs with
-    | [['S']] => loop h { done := [], open? := none } (lineNo + 1)
-    | [['T']] => loop h { done := s.close, open? := some [] } (lineNo + 1)
+    | [['S']] =>
+      if s.active then fail lineNo "suite started before the previous suite ended"
+      else loop h { active := true, done := [], open? := none } (lineNo + 1)
+    | [['T']] =>
+      if s.active then loop h { s with done := s.close, open? := some [] } (lineNo + 1)
+      else fail lineNo "trace outside a suite"
     | [['B'], bn, sr, rr, gas, st] =>
       match parseBlock bn sr rr gas st, s.open? with
       | some b, some t => loop h { s with open? := some (b :: t) } (lineNo + 1)
       | none, _ => fail lineNo "malformed block witness"
       | _, none => fail lineNo "block witness outside a trace"
     | [['E']] =>
-      let suite := s.close.reverse
-      IO.println s!"P {bit (checkSuiteParity suite)} {bit (tsSuiteCheck suite)}"
-      loop h { done := [], open? := none } (lineNo + 1)
+      if s.active then
+        let suite := s.close.reverse
+        IO.println s!"P {bit (checkSuiteParity suite)} {bit (tsSuiteCheck suite)}"
+        loop h { active := false, done := [], open? := none } (lineNo + 1)
+      else
+        fail lineNo "suite end outside a suite"
     | ['Q'] :: num :: den :: vals =>
       match parseNat num, parseNat den, parseNats vals with
       | some n, some d, some xs =>
-        IO.println s!"Q {bit (checkSortedLE xs)} {quantileScaled (nth xs) xs.length n d} {d}"
-        loop h s (lineNo + 1)
+        if 0 < d ∧ n ≤ d ∧ 0 < xs.length then
+          IO.println s!"Q {bit (checkSortedLE xs)} {quantileScaled (nth xs) xs.length n d} {d}"
+          loop h s (lineNo + 1)
+        else
+          fail lineNo "malformed quantile query"
       | _, _, _ => fail lineNo "malformed quantile query"
     | [['M'], minConfigs, roles] =>
       match parseNat minConfigs, parseRoles roles with
@@ -152,7 +170,7 @@ def main (args : List String) : IO UInt32 := do
   match args with
   | [path] =>
     let h ← IO.FS.Handle.mk path IO.FS.Mode.read
-    Oracle.loop h { done := [], open? := none } 1
+    Oracle.loop h { active := false, done := [], open? := none } 1
   | _ =>
     IO.eprintln "usage: parity_oracle <vectors-file>"
     pure 2

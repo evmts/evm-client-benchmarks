@@ -23,7 +23,7 @@ zero external dependencies) for the offline gates in `src/schema.ts`,
 | `Quantile` | exact interpolation bounds and `min <= p50 <= p95 <= p99 <= max` | `percentileFromSorted`, `validateEngineRegime` |
 | `Aggregate` | multi-config gate, strict total ranking order | `validateClientResult`, `aggregateResults` |
 | `Manifest` | client registry floor (`>= 2`, `reth-guillotine >= 3`) | `CLIENT_TARGETS`, `clients/versions.json` |
-| `NonVacuity` | concrete witnesses for every hypothesis set and both verdicts of every gate | all of the above |
+| `NonVacuity` | concrete witnesses for the rejection theorems and both verdicts of each top-level check | all of the above |
 
 `Main.lean` builds `parity_oracle`, an executable of the verified definitions that
 `scripts/fuzz-lean-differential.ts` runs against the TypeScript implementation.
