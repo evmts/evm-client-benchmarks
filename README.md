@@ -35,7 +35,9 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 **Interactive Visual Benchmark Dashboard:**
 - [`site/public/index.html`](./site/public/index.html) (`site/spec.md`): Guillotine-grade dark-editorial dashboard displaying **1,000-block sustained real-workload execution** (wall-clock time, 100-block throughput progression SVG curve, p99 latency, peak RSS, final disk, 0-diff checkpoints, plus live 436.5M-account Ethereum Mainnet verification via `scripts/import-chain-1000.ts`), live on-disk Engine API (`engine_newPayloadV3` & `NP+FCU`), per-stage nanosecond telemetry flame bars, flood-style concurrent JSON-RPC throughput, and 0-diff canonical `stateRoot` parity witnesses (powered by `scripts/import-cross-client.ts`).
 
-### Latest 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, `--network host`, Kernel `VmHWM`, 0-Diff `5/5` Checkpoints)
+### Withdrawn 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, `--network host`, Kernel `VmHWM`, 0-Diff `5/5` Checkpoints)
+
+> **These timings are withdrawn.** They come from a host whose comparisons were [withdrawn from benchmarks.tevm.sh](https://benchmarks.tevm.sh/) after a review of the measurement machines, and they have not been reproduced on an independently verified machine. Do not cite them. To compare EVM engines on your own machine, use [EVM Lab](https://github.com/evmts/benchmarks-tevm-sh/tree/main/lab).
 
 All containerized clients run on Linux `--network host` (`host-loopback`) alongside native ZEVM to eliminate rootless published-port proxy distortion; memory reports kernel `VmHWM` peak resident high-water mark from `/proc/<pid>/status`:
 
@@ -161,7 +163,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Artifact | Count | Where |
 |---|---:|---|
 | Lean modules | 8 | [`formal/StateRootParityFormal/`](./formal/spec.md) |
-| Lean theorems | 119 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
+| Lean theorems | 124 | 0 `sorry`, 0 custom axioms ([`formal/Audit.lean`](./formal/Audit.lean)) |
 | SMT-LIB2 theorems | 32 | [`verify/smt/proofs/`](./verify/smt/spec.md) |
 | SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
 | SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |
@@ -171,7 +173,7 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
 | Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
 | Lean differential vectors | 6,000 | [`scripts/fuzz-lean-differential.ts`](./scripts/fuzz-lean-differential.ts) default (3 kinds x 2,000) |
-| Test files | 15 | [`tests/`](./tests/) |
+| Test files | 16 | [`tests/`](./tests/) |
 <!-- QUALITY_CLAIMS_END -->
 
 ### Measured results
