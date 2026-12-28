@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { makeClientResult } from "./schema-parity.test.ts";
@@ -43,6 +43,36 @@ describe("CLI scripts end-to-end integration", () => {
     const versions = runScript("scripts/check-client-versions.ts", ["--offline"]);
     expect(versions.exitCode, versions.stderr).toBe(0);
     expect(versions.stdout).toContain("check-client-versions OK");
+  });
+
+  test("verify-docs checks each controversy even when marker totals match", () => {
+    const cwd = mkdtempSync(resolve(tmpdir(), "evm-ledger-"));
+    try {
+      for (const dir of [".", "clients", "formal", "harnesses", "prompts", "research", "results", "site", "smithers", "verify/smt"]) {
+        mkdirSync(resolve(cwd, dir), { recursive: true });
+        writeFileSync(resolve(cwd, dir, "spec.md"), "");
+      }
+      mkdirSync(resolve(cwd, "scripts"));
+      for (const file of ["scripts/verify-docs.ts", "smithers/client-benchmarks.flow.tsx", "prompts/client-champion.md", "clients/versions.json"]) {
+        copyFileSync(resolve(ROOT, file), resolve(cwd, file));
+      }
+      const verify = (first: string, second: string, label = "*Countermeasure:*") => {
+        const ledger = [first, second, "Third", "Fourth", "Fifth"]
+          .map((rule, i) => `${i + 1}. Dispute\n   - *Controversy:* Issue\n${rule && `   - ${label} ${rule}`}`)
+          .join("\n");
+        writeFileSync(resolve(cwd, "research/controversies.md"), ledger);
+        return Bun.spawnSync(["bun", "scripts/verify-docs.ts"], { cwd });
+      };
+      const valid = verify("First", "Second");
+      expect(valid.exitCode, valid.stderr.toString()).toBe(0);
+      expect(verify("First", "Second", "**Our Harness Countermeasure:**").exitCode).toBe(0);
+      for (const invalid of [verify("", "Second\n   - *Countermeasure:* Misplaced"), verify("   ", "Second")]) {
+        expect(invalid.exitCode).toBe(1);
+        expect(invalid.stderr.toString()).toContain("controversy 1");
+      }
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 
   test("verify-state-root-parity & build-site-data succeed on valid fixtures and reject tampered state roots", () => {

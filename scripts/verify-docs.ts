@@ -89,15 +89,16 @@ if (!existsSync(ledgerPath)) {
   errors.push("Missing Phase-0 research/controversies.md ledger");
 } else {
   const ledger = readFileSync(ledgerPath, "utf8");
-  const controversies = ledger.match(/\*Controversy:\*/gi) ?? [];
-  const countermeasures = ledger.match(/\*Countermeasure:\*/gi) ?? [];
-  if (controversies.length < 5) {
-    errors.push(`Expected >= 5 documented fairness controversies, found ${controversies.length}`);
+  const entries = ledger.split(/\*{1,2}Controversy:\*{1,2}/i).slice(1);
+  if (entries.length < 5) {
+    errors.push(`Expected >= 5 documented fairness controversies, found ${entries.length}`);
   }
-  if (countermeasures.length < controversies.length) {
-    errors.push(
-      `Controversy/Countermeasure mismatch in research/controversies.md: ${controversies.length} controversies vs ${countermeasures.length} countermeasures`,
-    );
+  for (const [index, entry] of entries.entries()) {
+    // Stop at the next numbered item or heading, even before its controversy label.
+    const body = entry.split(/^[ \t]*(?:\d+\.|#{1,6})[ \t]+/m, 1)[0] ?? "";
+    if (!/\*{1,2}(?:Our Harness )?Countermeasure:\*{1,2}[ \t]+\S/i.test(body)) {
+      errors.push(`research/controversies.md: controversy ${index + 1} needs a nonempty countermeasure`);
+    }
   }
 }
 
