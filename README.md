@@ -37,7 +37,7 @@ Pinned against verified GitHub releases as of `2026-12-05` (source of truth: [`c
 
 ### Withdrawn 1,000-Block Real-Workload Results (`14.89 GGas`, `384,400 txs`, On-Disk, `--network host`, Kernel `VmHWM`, 0-Diff `5/5` Checkpoints)
 
-> **These timings are withdrawn.** They come from a host whose comparisons were [withdrawn from benchmarks.tevm.sh](https://benchmarks.tevm.sh/) after a review of the measurement machines, and they have not been reproduced on an independently verified machine. Do not cite them. To compare EVM engines on your own machine, use [EVM Lab](https://github.com/evmts/benchmarks-tevm-sh/tree/main/lab).
+> **These timings are withdrawn.** They come from a host whose comparisons were [withdrawn from benchmarks.tevm.sh](https://benchmarks.tevm.sh/) after a review of the measurement machines, and they have not been reproduced on an independently verified machine. Do not cite them.
 
 All containerized clients run on Linux `--network host` (`host-loopback`) alongside native ZEVM to eliminate rootless published-port proxy distortion; memory reports kernel `VmHWM` peak resident high-water mark from `/proc/<pid>/status`:
 
