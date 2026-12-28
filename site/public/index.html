@@ -36,7 +36,7 @@
     <section id="overview" class="hero-section">
       <div class="eyebrow">
         <span class="eyebrow-dot"></span>
-        <span>Full On-Disk Engine API · 0-Diff Canonical stateRoot Verified</span>
+        <span>Full On-Disk Engine API · Canonical stateRoot Comparison</span>
       </div>
       <h1 class="hero-title">Full Ethereum Execution Client Benchmarks</h1>
       <p class="hero-subtitle">
@@ -67,37 +67,40 @@
         </div>
       </div>
 
-      <div class="chain-meta-pills" id="chain-1000-meta"></div>
+      <p id="chain-1000-status" class="chapter-lead" role="status" hidden></p>
+      <div id="chain-1000-results">
+        <div class="chain-meta-pills" id="chain-1000-meta"></div>
 
-      <div class="controls-bar">
-        <div class="pill-group" id="chain1k-metric-pills">
-          <button class="pill active" data-c1k="wallSec">Wall-Clock Time (s)</button>
-          <button class="pill" data-c1k="mgas">Sustained MGas/s</button>
-          <button class="pill" data-c1k="p99">p99 Block Latency (ms)</button>
-          <button class="pill" data-c1k="rss">Peak RSS (MiB)</button>
-          <button class="pill" data-c1k="disk">Final Disk (MiB)</button>
-        </div>
-      </div>
-
-      <div class="chain-grid">
-        <div class="card" style="margin-bottom:0">
-          <div class="wl-header" style="margin-bottom:12px">
-            <span class="wl-name" id="chain1k-bar-title">Total Wall-Clock Time for 1,000 Blocks</span>
-            <span class="ok-pill" id="chain1k-parity-badge">0-DIFF VERIFIED</span>
+        <div class="controls-bar">
+          <div class="pill-group" id="chain1k-metric-pills">
+            <button class="pill active" data-c1k="wallSec">Wall-Clock Time (s)</button>
+            <button class="pill" data-c1k="mgas">Sustained MGas/s</button>
+            <button class="pill" data-c1k="p99">p99 Block Latency (ms)</button>
+            <button class="pill" data-c1k="rss">Peak RSS (MiB)</button>
+            <button class="pill" data-c1k="disk">Final Disk (MiB)</button>
           </div>
-          <div id="chain1k-leaderboard"></div>
         </div>
-        <div class="card" style="margin-bottom:0">
-          <div class="wl-header" style="margin-bottom:8px">
-            <span class="wl-name">Throughput Progression Across 1,000 Blocks (100-Block Windows)</span>
-            <span class="mono" style="font-size:11px;color:var(--text-dim)">Sustained MGas/s · Higher is better</span>
-          </div>
-          <div class="svg-chart-wrap" id="chain1k-curve"></div>
-        </div>
-      </div>
 
-      <div class="workload-grid" id="chain1k-categories"></div>
-      <div id="mainnet-proof-mount"></div>
+        <div class="chain-grid">
+          <div class="card" style="margin-bottom:0">
+            <div class="wl-header" style="margin-bottom:12px">
+              <span class="wl-name" id="chain1k-bar-title">Total Wall-Clock Time for 1,000 Blocks</span>
+              <span class="mono" id="chain1k-parity-badge" role="status">PENDING</span>
+            </div>
+            <div id="chain1k-leaderboard"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="wl-header" style="margin-bottom:8px">
+              <span class="wl-name">Throughput Progression Across 1,000 Blocks (100-Block Windows)</span>
+              <span class="mono" style="font-size:11px;color:var(--text-dim)">Sustained MGas/s · Higher is better</span>
+            </div>
+            <div class="svg-chart-wrap" id="chain1k-curve"></div>
+          </div>
+        </div>
+
+        <div class="workload-grid" id="chain1k-categories"></div>
+        <div id="mainnet-proof-mount"></div>
+      </div>
     </section>
 
     <section id="engine-api" class="chapter">

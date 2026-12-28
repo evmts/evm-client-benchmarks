@@ -12,7 +12,7 @@ This document is the CI-enforced safety audit for `evmts/evm-client-benchmarks`.
 | Production files scanned | **15** |
 | Files with trust-boundary operations | **11** |
 | Audited `(file, scope)` entries | **30** |
-| Tracked trust-boundary operations | **160** |
+| Tracked trust-boundary operations | **162** |
 | Entries backed by `[FV]` | **13** |
 | Entries backed by `[FUZZ]` | **15** |
 | Entries backed by `[TEST]` | **30** |
@@ -114,13 +114,13 @@ One row per `(file, scope)` that contains at least one trust-boundary operation.
 | `scripts/verify-docs.ts` | `collectMarkdownFiles` | `fs-read:2` | [TEST] `tests/cli.test.ts` | Walks the repository from its own root with `readdirSync` and `statSync`, skipping `node_modules`, `.git`, `.jj`, `.smithers`, and `.lake`. It follows no user-supplied path and only collects file names ending in `.md`. |
 | `smithers/client-benchmarks.flow.tsx` | `renderClientChampionPrompt` | `fs-read:1, throw:2` | [FV] `formal/StateRootParityFormal/Manifest.lean` `verify/smt/proofs/manifest_min_config_floor.smt2` [TEST] `tests/flows-and-prompts.test.ts` `tests/cli.test.ts` | Reads the committed prompt template at a path fixed relative to the module. The first throw rejects any target with `minConfigs` below 2; Lean and SMT prove no registry entry triggers it. The second throw rejects a rendered prompt that still contains a `{{PLACEHOLDER}}`, so an agent is never dispatched with an unfilled instruction. |
 | `site/public/app.js` | `renderHero` | `dom-html:3` | [TEST] `tests/site-xss.test.ts` | Hardware strip, KPI cards, and client legend. Every dataset value (CPU model, storage mode, counts, `web3_clientVersion`, workload and RPC names inside card text) passes through `esc()`; colors and labels in attributes come from the constant `CLIENT_META` table. |
-| `site/public/app.js` | `renderChain1000` | `dom-html:4` | [TEST] `tests/site-xss.test.ts` | 1,000-block sustained execution leaderboard, 100-block throughput SVG curve, metadata pills, and per-category breakdown. Every dataset string passes through `esc()` and numeric coordinates use `toFixed` on finite numbers. |
+| `site/public/app.js` | `renderChain1000` | `coerce:1, dom-html:4` | [TEST] `tests/site-xss.test.ts` | The 1,000-block leaderboard reports checkpoint counts via `textContent` and requires evidence for all four clients. Only decimal counts with the expected denominator contribute to the total. The numerator must be at most five. See `tests/dashboard-controls.test.ts`. |
 | `site/public/app.js` | `renderMainnetProof` | `dom-html:2` | [TEST] `tests/site-xss.test.ts` | Live Ethereum Mainnet execution proof card and per-block telemetry table. Every block hash, client string, and status label passes through `esc()` before interpolation. |
 | `site/public/app.js` | `renderWorkloads` | `dom-html:1` | [TEST] `tests/site-xss.test.ts` | Workload names and transaction counts are escaped. Bar widths are produced by `toFixed` on numbers, class names by constant ternaries, and colors by the constant `CLIENT_META` table, so no dataset string reaches an attribute. |
 | `site/public/app.js` | `renderStageBreakdown` | `coerce:1, dom-html:2` | [TEST] `tests/site-xss.test.ts` | `Number(s[def.key] or 0)` coerces stage timings, so a non-numeric value becomes `NaN` and is filtered out by the `ms > 0.01` test rather than rendered. Block names are escaped; the first `innerHTML` assignment is a constant string. |
 | `site/public/app.js` | `renderRpc` | `dom-html:1` | [TEST] `tests/site-xss.test.ts` | RPC method names are escaped. Throughput and latency are formatted with `Math.round`, `toFixed`, and `toLocaleString("en-US")` on numbers, and bar attributes use constants. |
 | `site/public/app.js` | `renderMatrixAndParity` | `dom-html:2` | [TEST] `tests/site-xss.test.ts` `tests/import-cross-client.test.ts` | Workload names, transaction counts, block numbers, state roots, the head hash, and the verified-client counts are escaped. The pill reads BIT-IDENTICAL only when `clientsVerified` equals `clientsTotal`. |
-| `site/public/app.js` | `init` | `network:2` | [TEST] `tests/site-xss.test.ts` | The only network requests are same-origin relative `fetch("./cross-client-data.json")` and `fetch("./chain-1000-data.json")`. A failed load or render is reported through `textContent`, which cannot inject markup. |
+| `site/public/app.js` | `init` | `network:2, throw:1` | [TEST] `tests/site-xss.test.ts` | The only network requests are same-origin relative `fetch("./cross-client-data.json")` and `fetch("./chain-1000-data.json")`. Load failures use `textContent` and keep the 1,000-block chapter visible with its results hidden. |
 <!-- SAFETY_AUDIT_REGISTRY_END -->
 
 ## 5. Keeping the audit current

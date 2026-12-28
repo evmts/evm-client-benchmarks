@@ -398,16 +398,20 @@
     precompile_mix: { title: "Uncached Precompiles (5%)", desc: "Distinct mutated ECRECOVER, MODEXP-256, and BN254 ecMul inputs" },
   };
 
-  function renderChain1000() {
-    const sec = document.getElementById("chain-1000");
-    if (!chain1k || !chain1k.clients?.length) {
-      if (sec) sec.style.display = "none";
-      return;
-    }
-    if (sec) sec.style.display = "";
+  function showChainUnavailable() {
+    chain1k = null;
+    const status = document.getElementById("chain-1000-status");
+    status.textContent = "The 1,000-block results are unavailable. Try reloading the page.";
+    status.hidden = false;
+    document.getElementById("chain-1000-results").hidden = true;
+  }
 
-    const byKey = Object.fromEntries(chain1k.clients.map((c) => [c.key, c]));
+  function renderChain1000() {
+    const clients = Array.isArray(chain1k?.clients) ? chain1k.clients : [];
+    const byKey = Object.fromEntries(clients.filter(Boolean).map((c) => [c.key, c]));
     const keys = CLIENT_ORDER.filter((k) => byKey[k]);
+    if (!keys.length || !chain1k.chain) return showChainUnavailable();
+
     const ch = chain1k.chain;
 
     document.getElementById("chain-1000-meta").innerHTML = [
@@ -427,7 +431,21 @@
     }[activeC1kMetric];
 
     document.getElementById("chain1k-bar-title").textContent = metricMeta.title;
-    document.getElementById("chain1k-parity-badge").textContent = `0-DIFF (${keys.length}/${keys.length} CLIENTS · 5/5 CHECKPOINTS)`;
+    // Each client must report the five checkpoints listed in this chapter.
+    const required = 5;
+    const counts = CLIENT_ORDER.map((key) => {
+      const evidence = byKey[key]?.consensus?.zeroDiffCheckpoints;
+      const match = typeof evidence === "string" && /^(\d+)\/(\d+)$/.exec(evidence);
+      if (!match || match[2] !== String(required)) return 0;
+      const count = Number(match[1]);
+      return count <= required ? count : 0;
+    });
+    const passed = counts.filter((count) => count === required).length;
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    const complete = passed === CLIENT_ORDER.length;
+    const badge = document.getElementById("chain1k-parity-badge");
+    badge.className = complete ? "ok-pill" : "mono";
+    badge.textContent = `${complete ? "0-DIFF" : "UNVERIFIED"} · ${passed}/${counts.length} CLIENTS · ${total}/${counts.length * required} CHECKPOINTS`;
 
     const rows = keys.map((k) => ({ key: k, client: byKey[k], v: metricMeta.val(byKey[k]) }));
     const maxV = Math.max(...rows.map((r) => r.v), 1e-6);
@@ -585,7 +603,7 @@
   function wireControls() {
     wirePills("chain1k-metric-pills", ({ c1k }) => {
       activeC1kMetric = c1k;
-      renderChain1000();
+      if (chain1k) renderChain1000();
     });
     wirePills("category-pills", ({ cat }) => {
       activeCat = cat;
@@ -604,6 +622,7 @@
       fetch("./cross-client-data.json"),
       fetch("./chain-1000-data.json").catch(() => null),
     ]);
+    if (res.ok === false) throw new Error(`HTTP ${res.status}`);
     dataset = await res.json();
     if (c1kRes && c1kRes.ok) {
       try {
@@ -613,7 +632,11 @@
       }
     }
     renderHero(dataset);
-    renderChain1000();
+    try {
+      renderChain1000();
+    } catch {
+      showChainUnavailable();
+    }
     renderWorkloads();
     renderStageBreakdown(dataset);
     renderRpc(dataset);
@@ -621,6 +644,7 @@
   }
 
   init().catch((err) => {
+    showChainUnavailable();
     document.getElementById("hardware-strip").textContent = `Failed to load benchmark dataset: ${err.message}`;
   });
 })();
