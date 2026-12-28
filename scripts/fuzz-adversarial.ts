@@ -17,6 +17,7 @@
  * Usage:
  *   bun scripts/fuzz-adversarial.ts [--trials <n>] [--seed <u32>] [--help]
  */
+import { readIntFlag } from "./fuzz-options.ts";
 import { CLIENT_TARGETS, type ClientTarget } from "../smithers/client-benchmarks.flow.tsx";
 import {
   aggregateResults,
@@ -44,16 +45,6 @@ Options:
   --seed <u32>   Deterministic PRNG seed (default: 0xadc0ffee)
   -h, --help     Show this help message`);
   process.exit(0);
-}
-
-function readIntFlag(name: string, fallback: number): number {
-  const idx = process.argv.indexOf(name);
-  if (idx === -1) return fallback;
-  const parsed = Number(process.argv[idx + 1]);
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error(`Invalid ${name} value: ${String(process.argv[idx + 1])}`);
-  }
-  return parsed;
 }
 
 const TRIALS = readIntFlag("--trials", 3000);

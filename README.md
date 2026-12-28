@@ -166,12 +166,12 @@ Every count in this table is measured from the repository by [`scripts/check-qua
 | SMT vacuity checks | 29 | `verify/smt/proofs/vacuity/` |
 | SMT regression counterexamples | 2 | `verify/smt/proofs/counterexamples/` |
 | SMT source pins | 18 | [`verify/smt/model_pins.json`](./verify/smt/model_pins.json) |
-| Safety audit entries | 30 | [`SAFETY.md`](./SAFETY.md) |
+| Safety audit entries | 31 | [`SAFETY.md`](./SAFETY.md) |
 | Audit findings fixed | 11 | [`SAFETY.md` §3](./SAFETY.md) |
 | Tamper fuzz trials | 1,200 | [`scripts/fuzz.ts`](./scripts/fuzz.ts) default |
 | Adversarial fuzz trials | 12,000 | [`scripts/fuzz-adversarial.ts`](./scripts/fuzz-adversarial.ts) default (4 phases x 3,000) |
 | Lean differential vectors | 6,000 | [`scripts/fuzz-lean-differential.ts`](./scripts/fuzz-lean-differential.ts) default (3 kinds x 2,000) |
-| Test files | 14 | [`tests/`](./tests/) |
+| Test files | 15 | [`tests/`](./tests/) |
 <!-- QUALITY_CLAIMS_END -->
 
 ### Measured results

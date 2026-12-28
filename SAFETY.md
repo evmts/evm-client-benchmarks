@@ -9,14 +9,14 @@ This document is the CI-enforced safety audit for `evmts/evm-client-benchmarks`.
 <!-- SAFETY_AUDIT_SUMMARY_START -->
 | Metric | Audited and enforced count |
 | --- | ---: |
-| Production files scanned | **15** |
-| Files with trust-boundary operations | **11** |
-| Audited `(file, scope)` entries | **30** |
-| Tracked trust-boundary operations | **162** |
+| Production files scanned | **16** |
+| Files with trust-boundary operations | **12** |
+| Audited `(file, scope)` entries | **31** |
+| Tracked trust-boundary operations | **165** |
 | Entries backed by `[FV]` | **13** |
 | Entries backed by `[FUZZ]` | **15** |
-| Entries backed by `[TEST]` | **30** |
-| Entries with an `[ARG]` safety argument | **30** |
+| Entries backed by `[TEST]` | **31** |
+| Entries with an `[ARG]` safety argument | **31** |
 <!-- SAFETY_AUDIT_SUMMARY_END -->
 
 The linter recomputes every number in this table from the sources and rejects a mismatch.
@@ -104,6 +104,7 @@ One row per `(file, scope)` that contains at least one trust-boundary operation.
 | `src/stats.ts` | `detectLatencyOutliers` | `non-null:1` | [FV] `verify/smt/proofs/tukey_fences_bracket_quartiles.smt2` `verify/smt/proofs/tukey_flags_mutually_exclusive.smt2` `verify/smt/proofs/tukey_score_exceeds_fence_multiplier.smt2` [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/stats-invariants.test.ts` | `latenciesMs[i]!` is read inside `i < latenciesMs.length` after `assertFiniteArray`. Both divisions are guarded by `iqr > 0` or `madMs > 0` on the same branch, so no score is `NaN` or infinite. |
 | `src/stats.ts` | `geometricMean` | `non-null:1, throw:1` | [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/stats-invariants.test.ts` | `values[i]!` is read inside the loop bound after `assertFiniteArray`. The throw rejects any value that is not strictly positive before `Math.log`, so the log sum is finite and the result is a positive finite number. |
 | `src/stats.ts` | `compareLatencyRuns` | `non-null:3, throw:2` | [FV] `verify/smt/proofs/mann_whitney_u_partition.smt2` `verify/smt/proofs/mann_whitney_variance_nonnegative.smt2` `verify/smt/proofs/cliffs_delta_bounded.smt2` `verify/smt/proofs/verdict_direction_sound.smt2` `verify/smt/proofs/effect_magnitude_partition.smt2` `verify/smt/proofs/continuity_correction_and_pvalue_clamp_in_range.smt2` [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/regressions.test.ts` `tests/stats-invariants.test.ts` | The throws reject `alpha` outside `(0, 1)` and a negative `minPracticalPercent`. `combined[j + 1]!`, `combined[i]!`, and `combined[k]!` are read under `j + 1 < n` and `i <= k <= j < n`. Samples are strictly positive, so the median ratio is finite for representable magnitudes. SMT proves the variance is non-negative and the verdict never contradicts the medians. |
+| `scripts/fuzz-options.ts` | `readIntFlag` | `argv:1, coerce:1, throw:1` | [TEST] `tests/fuzz-options.test.ts` | Only absent flags use defaults. The three fuzzers reject blank values, unsafe or nonpositive counts and seeds outside the unsigned 32-bit range before generating vectors. |
 | `scripts/verify-state-root-parity.ts` | `parseArgs` | `exit:2` | [TEST] `tests/cli.test.ts` | Both exits use status 2 for a usage error: a missing `--results-dir` argument or an unknown option. An unrecognized flag can therefore never be silently ignored and turn a strict run into a lenient one. |
 | `scripts/verify-state-root-parity.ts` | `<module>` | `argv:1, exit:5, fs-read:3, json-parse:1` | [FV] `formal/StateRootParityFormal/ConsensusMap.lean` [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/cli.test.ts` | Reads only `*.json` directly inside the requested directory, in sorted order. `JSON.parse` is inside a `try` that exits 1 naming the file, and the parsed values go to `validateSuiteParity` as `unknown`. Exit 0 is reached only on a valid report, or on an empty directory when `--allow-empty` is set and `--strict` is not. |
 | `scripts/build-site-data.ts` | `<module>` | `argv:3, cast:1, exit:4, fs-read:3, fs-write:2, json-parse:1` | [FUZZ] `scripts/fuzz-adversarial.ts` [TEST] `tests/cli.test.ts` | The single cast labels parsed JSON as result files, and `aggregateResults` re-validates the whole suite and throws before any row is built, so the cast cannot admit an invalid file. The only writes are `mkdirSync` and `writeFileSync` on the requested `--out` path, after aggregation succeeded. Unknown options exit 2. |

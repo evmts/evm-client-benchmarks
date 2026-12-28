@@ -16,6 +16,7 @@
  * Usage:
  *   bun scripts/fuzz-lean-differential.ts [--trials <n>] [--seed <u32>] [--oracle <path>] [--help]
  */
+import { readIntFlag } from "./fuzz-options.ts";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
@@ -50,14 +51,6 @@ Options:
 function readFlag(name: string): string | undefined {
   const idx = process.argv.indexOf(name);
   return idx === -1 ? undefined : process.argv[idx + 1];
-}
-
-function readIntFlag(name: string, fallback: number): number {
-  const raw = readFlag(name);
-  if (raw === undefined) return fallback;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`Invalid ${name} value: ${raw}`);
-  return parsed;
 }
 
 const TRIALS = readIntFlag("--trials", 2000);
