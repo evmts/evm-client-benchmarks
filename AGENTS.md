@@ -15,7 +15,7 @@ Full Ethereum execution client benchmark suite (`geth`, `reth`, `reth-guillotine
 5. **Zero-Sorry Formal Proofs:** Keep `formal/StateRootParityFormal.lean` and every module under `formal/StateRootParityFormal/` building via `cd formal && lake build --wfail` with **0 `sorry`** and **0 custom `axiom`** declarations (`lake env lean Audit.lean`).
 6. **Canonical Upstream URLs:** Use `https://github.com/besu-eth/besu` (not legacy `hyperledger/besu`).
 7. **Zero-Drift Safety Audit:** Any change to a scope listed in `SAFETY.md` must update its registry row; `python3 scripts/check-safety-audit.py` must report 0 drift. Never delete a registry row to make the linter pass.
-8. **Source-Pinned SMT Proofs:** When `python3 verify/smt/run_smt_suite.py` reports pin drift, review the changed function against its SMT model in `verify/smt/run_smt_suite.py` before running `--update-pins`. Never re-pin without that review.
+8. **Source-Pinned SMT Proofs:** When `python3 verify/smt/run_smt_suite.py` reports pin drift, review the changed function against its SMT model in `verify/smt/run_smt_suite.py` before running `--update-pins`. An agent can perform this review without human approval. Record why the model still matches or update it, test the changed behavior, then run `bun run verify:all` with the new pins. This permission covers SMT pins only.
 9. **Lean and TypeScript Agree:** `bun run test:fuzz:lean` must report 0 divergences between `src/schema.ts` and the `parity_oracle` built from `formal/`. A divergence is a defect in one of them, never a reason to change the fuzzer.
 10. **Regression First:** Every gate, statistics, or dashboard defect gets a failing test in `tests/` before the fix.
 

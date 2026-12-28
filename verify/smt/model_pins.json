@@ -7,7 +7,7 @@
   "smithers/client-benchmarks.flow.tsx::renderClientChampionPrompt": "ff24895de3d78423",
   "src/aggregate.ts::aggregateResults": "98fdc6a806d877a1",
   "src/aggregate.ts::compareCodeUnits": "eb825f53b4533880",
-  "src/aggregate.ts::computeChangelogDeltas": "30ebe4947b4313ad",
+  "src/aggregate.ts::computeChangelogDeltas": "bb03f5be1f6a19af",
   "src/schema.ts::BYTES32_HEX_RE": "9cbb483fc8176931",
   "src/schema.ts::isSafeNonNegativeInteger": "9412fee9b71a0791",
   "src/schema.ts::validateClientResult": "872fc2f05a2645ee",

@@ -262,6 +262,22 @@ describe("regression: per-track geth baseline and single-workload aggregation", 
   });
 });
 
+test("changelog pairs client and configuration IDs even when either contains a colon", () => {
+  const template = aggregateResults([makeClientResult(...GETH), makeClientResult(...RETH)]).rankedWarm[0]!;
+  const first = { ...template, clientId: "a:b", configId: "c", warmMgasPerSec: 10 };
+  const second = { ...template, clientId: "a", configId: "b:c", warmMgasPerSec: 40 };
+  const current = [{ ...first, warmMgasPerSec: 15 }];
+  expect(computeChangelogDeltas([second], current)).toEqual([]);
+  for (const previous of [[first, second], [second, first]]) {
+    const deltas = computeChangelogDeltas(previous, [...current, second, { ...second, warmMgasPerSec: 30 }]);
+    expect(deltas.map(({ warmMgasBefore, warmDeltaPct }) => [warmMgasBefore, warmDeltaPct])).toEqual([
+      [40, 0],
+      [40, -25],
+      [10, 50],
+    ]);
+  }
+});
+
 describe("regression: changelog and statistics never emit NaN or Infinity", () => {
   test("computeChangelogDeltas rejects a zero or non-finite previous baseline", () => {
     const current = aggregateResults([makeClientResult(...GETH), makeClientResult(...RETH)]).rankedWarm;

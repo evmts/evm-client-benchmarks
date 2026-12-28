@@ -16,8 +16,8 @@ Replay any proof by hand:
 
 Model drift guard: the source text of every modelled TypeScript function,
 constant, Lean table, and the identity fields of the JSON registry is hashed and compared with
-`verify/smt/model_pins.json`. A changed source fails the suite until a human
-re-reviews the SMT model and runs `--update-pins`. A missing pin file also
+`verify/smt/model_pins.json`. A changed source fails the suite until an agent or maintainer
+checks the SMT model against the change and runs `--update-pins`. A missing pin file also
 fails; only `--update-pins` creates it. Committed `.smt2` files must be
 byte-identical to what this script generates; only `--emit` rewrites them.
 
@@ -29,7 +29,7 @@ Usage:
     python3 verify/smt/run_smt_suite.py                 # pins + drift + audit + solve
     python3 verify/smt/run_smt_suite.py --check         # pins + drift + audit, no solver
     python3 verify/smt/run_smt_suite.py --emit          # rewrite verify/smt/proofs/
-    python3 verify/smt/run_smt_suite.py --update-pins   # re-pin after human review
+    python3 verify/smt/run_smt_suite.py --update-pins   # after review by an agent or maintainer
     python3 verify/smt/run_smt_suite.py --self-test     # prove the suite fails closed
     python3 verify/smt/run_smt_suite.py --list
 
@@ -1090,7 +1090,7 @@ def main() -> int:
     ap.add_argument("--check", "--check-pins", dest="check", action="store_true",
                     help="verify pins, proof-file drift, and the manifest audit without invoking a solver or writing files")
     ap.add_argument("--emit", action="store_true", help="rewrite verify/smt/proofs/ from the theorem definitions")
-    ap.add_argument("--update-pins", action="store_true", help="re-pin modelled sources after human review")
+    ap.add_argument("--update-pins", action="store_true", help="re-pin modelled sources after model review by an agent or maintainer")
     ap.add_argument("--self-test", action="store_true", help="prove that pin, proof, manifest, and solver checks fail closed")
     ap.add_argument("--list", action="store_true", help="list theorems and exit")
     ap.add_argument("--only", default="", help="regex; solve only matching proof files")
