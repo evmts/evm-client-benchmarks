@@ -234,3 +234,15 @@ Every production scope that reads a file, parses JSON, casts or asserts past the
 ## License
 
 [MIT](./LICENSE) — Copyright (c) 2026 Tevm Inc.
+
+## Tested behavior
+
+The [disclosure tests](tests/disclosure.test.ts) compare client results with a canonical reference. Agreement between clients still fails the comparison if the reference disagrees. The [parity tests](tests/schema-parity.test.ts) also reject a `SYNCING` Engine result. These tests use offline fixtures.
+
+Run from the repository root.
+
+```sh
+bun test tests/dashboard-controls.test.ts tests/disclosure.test.ts tests/schema-parity.test.ts tests/cli.test.ts
+```
+
+If you change a linked test, update this guide in the same change. [How Smithers checks changes](https://github.com/smithersai/action/blob/201f5da6e2334d60b13ad220f33c391a5403cbab/docs/impact.md)

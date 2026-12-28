@@ -1,0 +1,8 @@
+{
+  "README.md": [
+    "tests/dashboard-controls.test.ts",
+    "tests/disclosure.test.ts",
+    "tests/schema-parity.test.ts",
+    "tests/cli.test.ts"
+  ]
+}
