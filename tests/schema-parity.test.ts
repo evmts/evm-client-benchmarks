@@ -132,6 +132,92 @@ describe("0-diff stateRoot, receiptsRoot, Engine VALID & fairness parity gate", 
     expect(report.verifiedBlocks).toBe(14);
   });
 
+  test("equal counts and endpoints still require identical interior selections across all configs", () => {
+    const geth = makeClientResult("geth", "Geth", "https://github.com/ethereum/go-ethereum");
+    const reth = makeClientResult("reth", "Reth", "https://github.com/paradigmxyz/reth");
+    // Every config keeps both endpoints and two of four interior heights. Shared
+    // heights always agree, so only the window check can reject a different pair.
+    const interior = [1, 2, 3, 4];
+    const pairs = interior.flatMap((lo, i) => interior.slice(i + 1).map((hi) => [lo, hi] as const));
+    const choices = pairs.flatMap((base) => pairs.map((tuned) => [base, tuned] as const));
+    function config(role: "default" | "tuned", pair: readonly [number, number]) {
+      const blocks = [0, ...pair, 5].map((i) => ({
+        blockNumber: Number.MAX_SAFE_INTEGER - 5 + i,
+        stateRoot: ROOT_A,
+        receiptsRoot: RCPT_A,
+        gasUsed: 21_000 + i,
+        status: "VALID" as const,
+      }));
+      return makeClientConfig(role, role, 200, 100, blocks);
+    }
+
+    let accepted = 0;
+    let rejected = 0;
+    for (const [a, b] of choices) {
+      for (const [c, d] of choices) {
+        const report = validateSuiteParity([
+          { ...geth, configs: [config("default", a), config("tuned", b)] },
+          { ...reth, configs: [config("default", c), config("tuned", d)] },
+        ]);
+        const selection = [a, b, c, d].map((pair) => pair.join(","));
+        const context = selection.join("/");
+        const expectedIssues = ["geth/tuned", "reth/default", "reth/tuned"]
+          .filter((_, i) => selection[i + 1] !== selection[0])
+          .map((id) => `cross_client_consensus:${id}.parity.blocks`);
+        const issues = report.issues.map(({ category, path }) => `${category}:${path}`).sort();
+        expect(report.valid, context).toBe(new Set(selection).size === 1);
+        expect(report.verifiedBlocks, context).toBe(16);
+        expect(issues, context).toEqual(expectedIssues);
+        if (report.valid) accepted++;
+        else rejected++;
+      }
+    }
+    expect({ accepted, rejected }).toEqual({ accepted: 6, rejected: 1290 });
+  });
+
+  test("unanimous empty selections fail local validation even though the windows agree", () => {
+    const geth = makeClientResult("geth", "Geth", "https://github.com/ethereum/go-ethereum");
+    const configs = geth.configs.map((cfg) => ({
+      ...cfg,
+      parity: { ...cfg.parity, verifiedBlockCount: 0, blocks: [] },
+    }));
+    const report = validateSuiteParity([{ ...geth, configs }]);
+    expect(report.valid).toBe(false);
+    expect(report.verifiedBlocks).toBe(0);
+    expect(report.issues.map(({ category, path }) => [category, path])).toEqual([
+      ["state_root_parity", "geth.configs[0].parity.blocks"],
+      ["state_root_parity", "geth.configs[1].parity.blocks"],
+    ]);
+  });
+
+  test("a window mismatch still reports conflicting gas at a shared height in different positions", () => {
+    const start = makeBlockWitnesses()[0]!;
+    function replay(file: ClientBenchmarkResultFile, offsets: number[], sharedGas: number) {
+      const blocks = offsets.map((offset) => ({
+        ...start,
+        blockNumber: start.blockNumber + offset,
+        gasUsed: offset === 3 ? sharedGas : 21_000 + offset,
+      }));
+      const configs = file.configs.map(({ id, role }) => makeClientConfig(id, role, 200, 100, blocks));
+      return { ...file, configs };
+    }
+    const geth = replay(makeClientResult("geth", "Geth", "https://github.com/ethereum/go-ethereum"), [0, 1, 3, 5], 0);
+    const reth = replay(makeClientResult("reth", "Reth", "https://github.com/paradigmxyz/reth"), [0, 3, 4, 5], 1);
+
+    for (const [first, second] of [
+      [geth, reth],
+      [reth, geth],
+    ] as const) {
+      const report = validateSuiteParity([first, second]);
+      const expected = second.configs.flatMap(({ id }) => [
+        `${second.clientId}/${id}.parity.blocks`,
+        `${second.clientId}/${id}.block[${start.blockNumber + 3}].gasUsed`,
+      ]);
+      expect(report.valid).toBe(false);
+      expect(report.issues.map((issue) => issue.path).sort()).toEqual(expected.sort());
+    }
+  });
+
   test("rejects reth-guillotine with only 2 configs (requires minConfigs=3)", () => {
     const rgTwo = makeClientResult("reth-guillotine", "Reth + Guillotine", "https://github.com/evmts/guillotine", 340, 145, 0);
     const report = validateClientResult(rgTwo);

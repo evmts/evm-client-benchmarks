@@ -241,6 +241,8 @@ Every production scope that reads a file, parses JSON, casts or asserts past the
 
 The [disclosure tests](tests/disclosure.test.ts) compare client results with a canonical reference. Agreement between clients still fails the comparison if the reference disagrees. The [parity tests](tests/schema-parity.test.ts) also reject a `SYNCING` Engine result. These tests use offline fixtures.
 
+Replay comparisons require every configuration to select the same nonempty sequence of blocks. Matching counts and endpoints can hide different blocks in the middle. If the sequences differ, the parity report still flags conflicting gas usage at shared block heights.
+
 The [CLI tests](tests/cli.test.ts) check each entry in the [controversy ledger](research/controversies.md). Run `bun run verify:docs` to find entries with a missing or blank countermeasure. Adding a second countermeasure to another entry still leaves the first one incomplete.
 
 Run from the repository root.

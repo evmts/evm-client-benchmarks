@@ -127,6 +127,69 @@ theorem ts_gate_accepts_valid_suite :
   rw [tsSuiteCheck_eq_checkSuiteParity]
   exact checkSuiteParity_pair_self validTrace_pair
 
+/- Generalize the window examples to any number of configurations selecting blocks
+from one valid replay. Even if their counts and endpoints coincide, the map alone
+cannot distinguish selections. The full gate requires one common nonempty selection. -/
+example {source : ClientTrace} (hv : ValidTrace source)
+    (first : BlockWitness → Bool) (others : List (BlockWitness → Bool)) :
+    let suite := (first :: others).map (fun keep => source.filter keep)
+    cmCheck (flattenTraces suite) = true ∧
+      (tsSuiteCheck suite = true ↔
+        source.filter first ≠ [] ∧ ∀ keep ∈ others, ∀ b ∈ source, keep b = first b) := by
+  intro suite
+  have fromSource : ∀ b ∈ flattenTraces suite, b ∈ source := by
+    intro b hb
+    obtain ⟨t, ht, hbt⟩ := mem_flattenTraces.mp hb
+    obtain ⟨keep, _, rfl⟩ := List.mem_map.mp ht
+    exact (List.mem_filter.mp hbt).1
+  have agree : PairwiseAgree (flattenTraces suite) := by
+    intro b hb c hc heq
+    rw [strictlyIncreasing_inj hv.2.2 b (fromSource b hb) c (fromSource c hc) heq]
+  refine ⟨(cmCheck_iff _).mpr agree, ?_⟩
+  unfold suite
+  rw [List.map_cons, tsSuiteCheck_cons_iff]
+  constructor
+  · rintro ⟨valid, windows, _⟩
+    refine ⟨(valid _ List.mem_cons_self).1, ?_⟩
+    intro keep hk b hb
+    have same := windows _ (List.mem_map_of_mem hk)
+    have selected (p : BlockWitness → Bool) :
+        b.blockNumber ∈ blockNumbers (source.filter p) ↔ p b = true := by
+      constructor
+      · intro h
+        obtain ⟨c, hc, heq⟩ := List.mem_map.mp h
+        obtain ⟨hc', hp⟩ := List.mem_filter.mp hc
+        rwa [strictlyIncreasing_inj hv.2.2 c hc' b hb heq] at hp
+      · exact fun hp => List.mem_map_of_mem (List.mem_filter.mpr ⟨hb, hp⟩)
+    apply bool_eq_of_iff
+    rw [← selected keep, ← selected first, same]
+  · rintro ⟨hne, equal⟩
+    have same : ∀ t ∈ others.map (fun keep => source.filter keep), t = source.filter first := by
+      intro t ht
+      obtain ⟨keep, hk, rfl⟩ := List.mem_map.mp ht
+      exact List.filter_congr (equal keep hk)
+    refine ⟨?_, fun t ht => congrArg blockNumbers (same t ht), agree⟩
+    intro t ht
+    have heq : t = source.filter first := (List.mem_cons.mp ht).elim id (same t)
+    rw [heq]
+    exact ⟨hne, fun b hb => hv.2.1 b (List.mem_filter.mp hb).1, filterIncreasing hv.2.2 first⟩
+where
+  filterIncreasing {t : ClientTrace} (h : StrictlyIncreasing t) (p : BlockWitness → Bool) :
+      StrictlyIncreasing (t.filter p) := by
+    induction t with
+    | nil => trivial
+    | cons b rest ih =>
+      have tail := ih (strictlyIncreasing_tail h)
+      rw [List.filter_cons]
+      split
+      · cases heq : rest.filter p with
+        | nil => trivial
+        | cons c cs =>
+          rw [heq] at tail
+          have hc : c ∈ rest.filter p := by rw [heq]; exact List.mem_cons_self
+          exact ⟨strictlyIncreasing_head_lt h c (List.mem_filter.mp hc).1, tail⟩
+      · exact tail
+
 /-- **Witness 10**: a concrete sorted sample with its exact scaled quantiles
 (`[10, 20, 30, 40]`: p50 = 25, p95 = 38.5, p99 = 39.7). -/
 theorem quantile_example :
